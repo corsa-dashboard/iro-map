@@ -29,10 +29,13 @@ body[data-theme="light"]{
   --gold:#C99327; --rise:#E53757; --new:#12A87A;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+/* overscroll-behavior:none stops the whole page bouncing when the map or a list hits its end */
+html,body{height:100%;overscroll-behavior:none}
 body{background:var(--bg);color:var(--tx);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
-  -webkit-font-smoothing:antialiased;overflow:hidden;transition:background .25s,color .25s}
+  -webkit-font-smoothing:antialiased;overflow:hidden;transition:background .25s,color .25s;
+  /* manipulation kills the ~300ms double-tap-zoom wait before every tap registers */
+  touch-action:manipulation}
 .app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:480px;margin:0 auto;overflow:hidden}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
 .screen.on{display:flex}
@@ -143,13 +146,21 @@ body[data-theme="light"] .bub .n{text-shadow:0 1px 3px rgba(255,255,255,.9)}
 .wchips.off{display:none}
 
 /* z-index 10: above the map, but under the sheet (11), overlays (20) and onboarding (60) */
-.themebtn,.modebtn{position:fixed;z-index:10;right:12px;
+.themebtn,.locbtn{position:fixed;z-index:10;right:12px;
   width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .themebtn{top:calc(14px + env(safe-area-inset-top,0px))}
-/* the mode switch lives inside the search bar (#modeBadge), not as a floating button */
-.modebtn{display:none}
+/* 184px clears the spot rail (measured: its top sits 174px above the bottom) */
+.locbtn{bottom:calc(184px + env(safe-area-inset-bottom,0px))}
+.locbtn svg{width:19px;height:19px;stroke:var(--tx);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.locbtn.live svg{stroke:var(--wall)}
+/* opacity, not rotate: the press feedback owns scale/transform on this button */
+.locbtn.busy{animation:locpulse 1s ease-in-out infinite}
+@keyframes locpulse{0%,100%{opacity:1}50%{opacity:.45}}
+.onb.on ~ .app .locbtn{display:none}
+/* the route panel is tall and the user is reading it, not re-centring the map */
+body.nomap .locbtn,body.routing .locbtn{display:none}
 .themebtn svg{width:19px;height:19px;stroke:var(--tx);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .themebtn .i-sun{display:none}
 body[data-theme="light"] .themebtn .i-sun{display:block}
@@ -204,7 +215,16 @@ body[data-theme="light"] .themebtn .i-moon{display:none}
   transform:translateY(103%);transition:transform .34s cubic-bezier(.22,1,.36,1);
   padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .sheet.on{transform:translateY(0)}
-.grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0}
+/* the bar is 4px but the grab target is the whole 22px strip, and touch-action:none
+   stops the sheet's own scroll from stealing the dismiss drag */
+.grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0;
+  box-sizing:content-box;padding:9px 30px;background-clip:content-box;touch-action:none}
+.sheet .hero{touch-action:none}
+/* ---------- CURRENT LOCATION PIN ---------- */
+.mepin{width:20px;height:20px;border-radius:50%;background:rgba(47,168,224,.22);
+  display:flex;align-items:center;justify-content:center}
+.mepin i{width:11px;height:11px;border-radius:50%;background:var(--view);
+  border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);display:block}
 .hero{height:206px;margin:14px 14px 0;border-radius:20px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.45))}
 .hero b{position:absolute;left:12px;bottom:12px;z-index:2;font-size:11px;font-weight:600;color:#0A0C11;
@@ -315,7 +335,8 @@ body[data-theme="light"] .themebtn .i-moon{display:none}
 .fit.mid{background:var(--panel2);color:var(--tx2);border:1px solid var(--line)}
 .fit.low{background:transparent;color:var(--tx3);border:1px solid var(--line)}
 .fitwhy{font-size:11px;color:var(--tx3);margin-top:5px;line-height:1.45}
-.scroll{flex:1;overflow-y:auto;padding-bottom:110px;-webkit-overflow-scrolling:touch}
+/* contain keeps a list's own overscroll inside the list instead of dragging the page */
+.scroll{flex:1;overflow-y:auto;padding-bottom:110px;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .coursebtn{margin:16px;height:52px;border-radius:16px;background:var(--inv-bg);color:var(--inv-tx);
   display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:650;cursor:pointer}
 .coursebtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -479,6 +500,57 @@ body.nomap .themebtn{display:none}
   transition:opacity .25s,transform .25s;text-align:center;line-height:1.5}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .hiddenfile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* ---------- PRESS FEEDBACK ----------
+   Driven by a .pressing class set on pointerdown, not by :active — iOS Safari
+   fires :active unreliably on non-anchor elements.
+   Uses the independent `scale` property and an animation for the release, so it
+   never clobbers an element's own `transition:` shorthand or MapLibre's inline
+   `transform` on markers.
+   Press is instant, release eases back over 170ms. That asymmetry is the whole
+   trick: the element sticks to the finger going down and relaxes coming up. */
+.tappable.pressing{scale:.955;filter:brightness(.93)}
+.tappable.released{animation:tapback .17s cubic-bezier(.2,.78,.3,1)}
+@keyframes tapback{from{scale:.955;filter:brightness(.93)}to{scale:1;filter:none}}
+/* big surfaces must move less, or the press reads as the layout jumping */
+.tappable.wide.pressing{scale:.985}
+.tappable.wide.released{animation:tapbackw .17s cubic-bezier(.2,.78,.3,1)}
+@keyframes tapbackw{from{scale:.985;filter:brightness(.93)}to{scale:1;filter:none}}
+/* the pin's tip is planted on a real place: squash from the tip, never the middle */
+.pin{transform-origin:bottom center}
+.pin.pressing{scale:.9}
+.pin.released{animation:tapbackp .19s cubic-bezier(.2,.78,.3,1)}
+@keyframes tapbackp{from{scale:.9}to{scale:1}}
+
+/* ---------- CAMERA ---------- */
+.cam{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column}
+.cam.on{display:flex}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.cam .mirror{transform:scaleX(-1)}
+.camguide{position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.camflash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
+.camflash.go{animation:camflash .34s ease-out}
+@keyframes camflash{0%{opacity:.92}100%{opacity:0}}
+.camtop{position:relative;z-index:3;display:flex;align-items:center;gap:10px;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 14px 0}
+.camx{width:38px;height:38px;flex:none;border-radius:50%;background:rgba(0,0,0,.45);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.camx svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.1;stroke-linecap:round}
+.camhint{flex:1;text-align:center;font-size:12px;font-weight:600;color:#fff;line-height:1.5;
+  background:rgba(0,0,0,.42);border-radius:999px;padding:7px 12px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cambar{position:relative;z-index:3;margin-top:auto;display:flex;align-items:center;
+  justify-content:space-between;padding:0 20px calc(26px + env(safe-area-inset-bottom,0px))}
+.camside{width:68px;flex:none;font-size:11.5px;font-weight:650;color:#fff;cursor:pointer;
+  text-align:center;line-height:1.4;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.camshut{width:74px;height:74px;flex:none;border-radius:50%;border:4px solid rgba(255,255,255,.92);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(0,0,0,.2)}
+.camshut i{width:56px;height:56px;border-radius:50%;background:#fff;display:block}
+.camerr{position:absolute;left:0;right:0;top:50%;z-index:5;translate:0 -50%;
+  padding:0 34px;text-align:center;color:#fff;font-size:13.5px;font-weight:600;line-height:1.75;display:none}
+.cam.err .camerr{display:block}
+.cam.err video,.cam.err .camshut,.cam.err .camguide,.cam.err .camhint{visibility:hidden}
 </style>
 </head>
 <body data-theme="dark">
@@ -503,7 +575,9 @@ body.nomap .themebtn{display:none}
   <svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>
   <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
 </div>
-<div class="modebtn" id="modebtn" role="button" aria-label="mode"><span id="modeIcon">👗</span></div>
+<div class="locbtn" id="locbtn" role="button" aria-label="locate">
+  <svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+</div>
 
 <!-- ============ MAP ============ -->
 <section class="screen on" id="s-map">
@@ -795,6 +869,24 @@ body.nomap .themebtn{display:none}
 </nav>
 
 </div>
+
+<!-- ============ CAMERA ============ -->
+<div class="cam" id="cam">
+  <video id="camV" playsinline autoplay muted></video>
+  <div class="camguide"></div>
+  <div class="camflash" id="camFlash"></div>
+  <div class="camtop">
+    <div class="camx tappable" id="camX" role="button" aria-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+    <div class="camhint" id="camHint"></div>
+  </div>
+  <p class="camerr" id="camErr"></p>
+  <div class="cambar">
+    <div class="camside tappable" id="camAlt"></div>
+    <div class="camshut tappable" id="camShut" role="button" aria-label="shutter"><i></i></div>
+    <div class="camside tappable" id="camFlip"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 /* =========================================================================
@@ -823,6 +915,16 @@ var T={
   swPopT:'人気指標を解禁する',swPopP:'いまは封印中。データが溜まった状態を模擬します（実データではありません）',
   swSeaT:'季節のバッジを出す',swSeaP:'今の月に見頃のスポットに印を付けます',
   swThemeT:'暗い画面にする',swThemeP:'夜の撮影でまぶしくないように',
+  camHintC:'服全体が入るように撮ってください',camHintP:'撮りたい景色を画面いっぱいに',
+  camAlt:'写真から選ぶ',camFlip:'カメラ切替',
+  camNo:'カメラを使えませんでした。写真から選んでください。',
+  camDenied:'カメラの使用が許可されていません。端末の設定で許可するか、写真から選んでください。',
+  locBusy:'現在地を探しています',locOn:'現在地に合わせました',
+  locNo:'現在地を取得できませんでした。渋谷を基準に表示しています。',
+  locDenied:'位置情報が許可されていません。渋谷を基準に表示しています。',
+  locFar:'現在地が対象エリアの外なので、渋谷を基準に表示しています。',
+  fromMe:'現在地 →',fromSb:'渋谷から →',
+  baseMe:'現在地からの直線距離の目安',baseSb:'渋谷を基準にした直線距離の目安',
   lblHm:'服との相性',lblCol:'この場所の色',lblStat:'この場所の数字',
   bTimeL:'ベスト時間',bCrowdL:'混み具合',bWalkL:'徒歩',
   goBtnT:'行き方',saveBtnT:'保存',saved:'保存済み',shareBtnT:'共有',freshBtnT:'今の様子を送る',
@@ -898,6 +1000,16 @@ var T={
   swPopT:'Unlock popularity',swPopP:'Sealed for now. This simulates a state with enough data (not real figures)',
   swSeaT:'Seasonal badges',swSeaP:'Marks spots at their best this month',
   swThemeT:'Dark screen',swThemeP:'Easier on the eyes when shooting at night',
+  camHintC:'Fit your whole outfit in frame',camHintP:'Fill the frame with the view',
+  camAlt:'From photos',camFlip:'Flip',
+  camNo:'Could not use the camera. Pick a photo instead.',
+  camDenied:'Camera access is not allowed. Allow it in your device settings, or pick a photo.',
+  locBusy:'Finding your location',locOn:'Centred on your location',
+  locNo:'Could not get your location. Showing Shibuya instead.',
+  locDenied:'Location access is not allowed. Showing Shibuya instead.',
+  locFar:'You are outside the covered area, so Shibuya is shown instead.',
+  fromMe:'From here →',fromSb:'From Shibuya →',
+  baseMe:'Straight-line estimate from you',baseSb:'Straight-line estimate from Shibuya',
   lblHm:'Match with your outfit',lblCol:'Colours here',lblStat:'Numbers here',
   bTimeL:'Best time',bCrowdL:'Crowd',bWalkL:'Walk',
   goBtnT:'Directions',saveBtnT:'Save',saved:'Saved',shareBtnT:'Share',freshBtnT:'Report now',
@@ -973,6 +1085,16 @@ var T={
   swPopT:'인기 지표 해제',swPopP:'지금은 봉인 중. 데이터가 쌓인 상태를 모의합니다（실제 수치 아님）',
   swSeaT:'계절 배지 표시',swSeaP:'이번 달이 제철인 스폿에 표시',
   swThemeT:'어두운 화면',swThemeP:'야간 촬영 시 눈부시지 않게',
+  camHintC:'옷 전체가 들어가도록 찍어 주세요',camHintP:'담고 싶은 풍경을 화면에 가득',
+  camAlt:'사진에서 선택',camFlip:'카메라 전환',
+  camNo:'카메라를 사용할 수 없습니다. 사진에서 선택해 주세요.',
+  camDenied:'카메라 사용이 허용되지 않았습니다. 기기 설정에서 허용하거나 사진에서 선택해 주세요.',
+  locBusy:'현재 위치를 찾고 있습니다',locOn:'현재 위치로 맞췄습니다',
+  locNo:'현재 위치를 가져올 수 없어 시부야를 기준으로 표시합니다.',
+  locDenied:'위치 정보가 허용되지 않아 시부야를 기준으로 표시합니다.',
+  locFar:'현재 위치가 대상 지역 밖이라 시부야를 기준으로 표시합니다.',
+  fromMe:'현재 위치 →',fromSb:'시부야에서 →',
+  baseMe:'현재 위치 기준 직선거리 목표치',baseSb:'시부야 기준 직선거리 목표치',
   lblHm:'옷과의 궁합',lblCol:'이 장소의 색',lblStat:'이 장소의 숫자',
   bTimeL:'최적 시간',bCrowdL:'혼잡도',bWalkL:'도보',
   goBtnT:'길찾기',saveBtnT:'저장',saved:'저장됨',shareBtnT:'공유',freshBtnT:'현재 상태 전송',
@@ -1039,6 +1161,16 @@ var T={
   swPopT:'解锁人气指标',swPopP:'目前封存。模拟数据充足后的状态（非真实数字）',
   swSeaT:'显示季节徽章',swSeaP:'标记本月正当季的地点',
   swThemeT:'深色界面',swThemeP:'夜间拍摄不刺眼',
+  camHintC:'请让整套穿搭都进入画面',camHintP:'让想拍的景色填满画面',
+  camAlt:'从照片选择',camFlip:'切换摄像头',
+  camNo:'无法使用摄像头。请从照片中选择。',
+  camDenied:'未允许使用摄像头。请在设备设置中允许，或从照片中选择。',
+  locBusy:'正在获取当前位置',locOn:'已对准当前位置',
+  locNo:'无法获取当前位置，以涩谷为基准显示。',
+  locDenied:'未允许获取位置信息，以涩谷为基准显示。',
+  locFar:'当前位置在覆盖范围之外，以涩谷为基准显示。',
+  fromMe:'从当前位置 →',fromSb:'从涩谷 →',
+  baseMe:'以当前位置为基准的直线距离参考',baseSb:'以涩谷为基准的直线距离参考',
   lblHm:'与衣服的搭配度',lblCol:'这里的颜色',lblStat:'这里的数字',
   bTimeL:'最佳时间',bCrowdL:'拥挤度',bWalkL:'步行',
   goBtnT:'路线',saveBtnT:'收藏',saved:'已收藏',shareBtnT:'分享',freshBtnT:'报告现状',
@@ -1108,6 +1240,16 @@ T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
  o.onbStart='開始';o.onbSkip='稍後再選';
  o.postTitle='新增地點';o.pNextT='下一步';o.pBackT='返回';o.pDone='送出審核';
  o.swThemeT='深色介面';o.swThemeP='夜間拍攝不刺眼';
+ o.camHintC='請讓整套穿搭都進入畫面';o.camHintP='讓想拍的景色填滿畫面';
+ o.camAlt='從照片選擇';o.camFlip='切換鏡頭';
+ o.camNo='無法使用相機。請從照片中選擇。';
+ o.camDenied='未允許使用相機。請在裝置設定中允許，或從照片中選擇。';
+ o.locBusy='正在取得目前位置';o.locOn='已對準目前位置';
+ o.locNo='無法取得目前位置，以澀谷為基準顯示。';
+ o.locDenied='未允許取得位置資訊，以澀谷為基準顯示。';
+ o.locFar='目前位置在涵蓋範圍之外，以澀谷為基準顯示。';
+ o.fromMe='從目前位置 →';o.fromSb='從澀谷 →';
+ o.baseMe='以目前位置為基準的直線距離參考';o.baseSb='以澀谷為基準的直線距離參考';
  o.dataT='資料存放位置';
  o.dataP='收藏的地點・投稿・設定只保存在本機瀏覽器中，不會上傳伺服器。';
  o.worksNote='作品名稱為範例。官方合作前只刊載事實性地點說明與使用者拍攝的實景照片。';
@@ -1908,7 +2050,7 @@ function applyI18N(){
  setTx('bTimeL',t('bTimeL'));setTx('bCrowdL',t('bCrowdL'));setTx('bWalkL',t('bWalkL'));
  setTx('goBtnT',t('goBtnT'));setTx('shareBtnT',t('shareBtnT'));setTx('freshBtnT',t('freshBtnT'));
  setTx('cautionT',t('cautionT'));
- setTx('rtDummy',t('dummyRoute'));
+ setTx('rtDummy',t(meLive?'baseMe':'baseSb'));
  var ext=$('rtExt'); if(ext) ext.innerHTML='<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 13.5V19a1.5 1.5 0 01-1.5 1.5H5A1.5 1.5 0 013.5 19V7.5A1.5 1.5 0 015 6h5.5"/></svg>'+t('extapp');
  $('rtSeg').children[0].lastChild.nodeValue=t('walk');
  $('rtSeg').children[1].lastChild.nodeValue=t('bike');
@@ -1924,7 +2066,6 @@ function applyI18N(){
  setHtml('lglList',[1,2,3,4,5].map(function(i){return '<li>'+esc(t('lgl'+i))+'</li>'}).join(''));
  setTx('dataT',t('dataT')); setTx('dataP',t('dataP'));
  setTx('dnote',LANG==='ja'?'ダミーデータ ・ 位置と数値は暫定':'Sample data — positions and figures are provisional');
- $('modeIcon').textContent=(MODEDEF[MODE]||MODEDEF.coord).ic;
  setHtml('onbTitle',t('onbTitle')); setTx('onbLead',t('onbLead'));
  setTx('onbStart',t('onbStart')); setTx('onbSkip',t('onbSkip'));
  setTx('lblDate',t('lblDate'));
@@ -2114,21 +2255,33 @@ function readImage(file,maxW,cb){
  fr.onerror=function(){cb(null)};
  fr.readAsDataURL(file);
 }
-$('shotBox').addEventListener('click',function(){ $('coordFile').click(); });
+/* The camera and the file picker both end up here. One place owns palette
+   extraction and the preview, so the two paths cannot drift apart. */
+function downscale(cv,max){
+ var s=Math.min(1,max/Math.max(cv.width,cv.height));
+ if(s>=1) return cv;
+ var o=document.createElement('canvas');
+ o.width=Math.max(1,Math.round(cv.width*s)); o.height=Math.max(1,Math.round(cv.height*s));
+ o.getContext('2d').drawImage(cv,0,0,o.width,o.height);
+ return o;
+}
+function useCoordCanvas(cv){
+ if(!cv){toast(t('camNo'));return;}
+ /* palette from a 200px copy (fast, and colour does not need detail),
+    preview from the larger one so the photo on screen is not mush */
+ var pal=extractPalette(downscale(cv,200),4);
+ if(!pal.length){toast(t('camNo'));return;}
+ coordPal=pal; pickedHue=null; DB.set('pal',coordPal);
+ var box=$('shotBox');
+ box.classList.add('has');
+ box.innerHTML='<img src="'+downscale(cv,560).toDataURL('image/jpeg',0.82)+'">';
+ buildHue(); renderPalette(); renderFit(); renderColorAreas(); renderRail(); setLOD(true);
+}
+$('shotBox').addEventListener('click',function(){ shotEntry('coord'); });
 $('coordFile').addEventListener('change',function(e){
  var f=e.target.files&&e.target.files[0]; if(!f) return;
- readImage(f,200,function(cv){
-  if(!cv){toast('—');return;}
-  var pal=extractPalette(cv,4);
-  if(!pal.length){toast('—');return;}
-  coordPal=pal; pickedHue=null; DB.set('pal',coordPal);
-  var big=document.createElement('canvas'); big.width=cv.width; big.height=cv.height;
-  big.getContext('2d').drawImage(cv,0,0);
-  var box=$('shotBox');
-  box.classList.add('has');
-  box.innerHTML='<img src="'+big.toDataURL('image/jpeg',0.8)+'">';
-  buildHue(); renderPalette(); renderFit(); renderColorAreas(); renderRail(); setLOD(true);
- });
+ readImage(f,560,function(cv){ useCoordCanvas(cv); });
+ e.target.value='';
 });
 
 /* =========================================================================
@@ -2350,6 +2503,7 @@ function drawRoute(coords){
 function clearRoute(){
  routeOn=false; routeIdx=[]; routePts=[];
  routebar.classList.remove('on');
+ document.body.classList.remove('routing');
  setLOD(true);
  $('rail').classList.remove('hide');
  try{map.getSource('rt').setData({type:'Feature',geometry:{type:'LineString',coordinates:[]}})}catch(e){}
@@ -2369,7 +2523,7 @@ function refreshRouteMeta(){
  var km=pathKm(routePts);
  $('rtDist').innerHTML=km1(km)+'<s>km</s>';
  $('rtTime').innerHTML=minutes(km,travelMode)+'<s>'+(LANG==='ja'?'分':'min')+'</s>';
- setTx('rtDummy',t('dummyRoute'));
+ setTx('rtDummy',t(meLive?'baseMe':'baseSb'));
 }
 function showRoute(idxList,label){
  routeOn=true; routeIdx=idxList.slice();
@@ -2387,10 +2541,12 @@ function showRoute(idxList,label){
  refreshRouteMeta();
  drawRoute(routePts); fitTo(routePts);
  routebar.classList.add('on');
+ document.body.classList.add('routing');
  $('rail').classList.add('hide');
  hint.classList.remove('on');
 }
-function startRoute(i){ showRoute([i],(LANG==='ja'?'現在地 →':'From here →')); }
+/* never say "from here" when we were never given a location */
+function startRoute(i){ showRoute([i],t(meLive?'fromMe':'fromSb')); }
 function startCourse(){
  if(!SAVED.length){ toast(t('noSave')); return; }
  var ord=optimise(ME,SAVED.map(function(i){return sp(i).ll}));
@@ -2570,27 +2726,21 @@ function readMini(){
   $('pDupB').textContent=spName(sp(best))+' ・ '+Math.round(bd)+'m';
  }else{ pDupHit=null; $('pDup').classList.remove('on'); }
 }
-$('pShot').addEventListener('click',function(){ $('postFile').click(); });
+function usePostCanvas(cv){
+ if(!cv){toast(t('camNo'));return;}
+ pPal=extractPalette(downscale(cv,200),4);
+ pImg=cv.toDataURL('image/jpeg',0.72);
+ /* a second, small copy: the full one would blow the localStorage quota after a few posts */
+ pThumb=downscale(cv,320).toDataURL('image/jpeg',0.6);
+ var b=$('pShot'); b.classList.add('has'); b.innerHTML='<img src="'+pImg+'">';
+ $('pExif').style.display='';
+ $('pPal').innerHTML=(pPal||[]).map(function(c){return '<i style="background:'+c.hex+'"></i>'}).join('');
+}
+$('pShot').addEventListener('click',function(){ shotEntry('post'); });
 $('postFile').addEventListener('change',function(e){
  var f=e.target.files&&e.target.files[0]; if(!f) return;
- readImage(f,560,function(cv){
-  if(!cv) return;
-  var small=document.createElement('canvas');
-  var sc=Math.min(1,200/Math.max(cv.width,cv.height));
-  small.width=Math.round(cv.width*sc);small.height=Math.round(cv.height*sc);
-  small.getContext('2d').drawImage(cv,0,0,small.width,small.height);
-  pPal=extractPalette(small,4);
-  pImg=cv.toDataURL('image/jpeg',0.72);
-  /* a second, small copy: the full one would blow the localStorage quota after a few posts */
-  var th=document.createElement('canvas');
-  var ts=Math.min(1,320/Math.max(cv.width,cv.height));
-  th.width=Math.round(cv.width*ts); th.height=Math.round(cv.height*ts);
-  th.getContext('2d').drawImage(cv,0,0,th.width,th.height);
-  pThumb=th.toDataURL('image/jpeg',0.6);
-  var b=$('pShot'); b.classList.add('has'); b.innerHTML='<img src="'+pImg+'">';
-  $('pExif').style.display='';
-  $('pPal').innerHTML=(pPal||[]).map(function(c){return '<i style="background:'+c.hex+'"></i>'}).join('');
- });
+ readImage(f,560,function(cv){ usePostCanvas(cv); });
+ e.target.value='';
 });
 $('pGen').addEventListener('click',function(e){var d=e.target.closest('[data-pg]');if(!d)return;pGenK=d.getAttribute('data-pg');buildPostPickers();});
 $('pSea').addEventListener('click',function(e){var d=e.target.closest('[data-ps]');if(!d)return;pSeaK=d.getAttribute('data-ps');buildPostPickers();});
@@ -2846,6 +2996,193 @@ function renderAll(){
    for(var i=0;i<list.length;i++) if(list[i].n===want){ setTimeout(function(){openSheet(i)},900); break; }
   }
  }catch(e){}
+})();
+
+/* =========================================================================
+   PRESS FEEDBACK
+   One delegated pointerdown instead of per-element listeners: the lists and the
+   map pins are rebuilt constantly, so anything bound per element would be lost.
+   ========================================================================= */
+var TAP_SEL='.tappable,.btn,.tab,.shoot,.chip,.wchip,.card,.item,.ca,.mg,.pk,.gs,.sw,'
+ +'.lang-opt,.shot,.coursebtn,.extbtn,.rx,.cl,.ovcancel,.search,.seg>div,.hue i,'
+ +'.themebtn,.locbtn,.pin,.bub,.onb .start,.onb .skip,.onb .langtop span,.sugg span,.th,.setrow';
+var WIDE_SEL='.search,.shot,.card,.item,.setrow,.ca,.mg,.coursebtn';
+
+function buzz(ms){
+ /* Android only. iOS Safari has no Vibration API at all, so the visual press
+    below is the entire feedback there — never gate the feel on this working. */
+ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){}
+}
+var pressEl=null,pressTmr=null;
+function pressRelease(){
+ if(!pressEl) return;
+ var el=pressEl; pressEl=null;
+ el.classList.remove('pressing');
+ el.classList.add('released');
+ clearTimeout(pressTmr);
+ pressTmr=setTimeout(function(){ el.classList.remove('released'); },220);
+}
+document.addEventListener('pointerdown',function(e){
+ var el=(e.target&&e.target.closest)? e.target.closest(TAP_SEL) : null;
+ if(!el) return;
+ pressRelease();
+ pressEl=el;
+ el.classList.remove('released');
+ el.classList.add('tappable','pressing');
+ if(el.matches(WIDE_SEL)) el.classList.add('wide');
+ buzz(9);
+},{passive:true});
+document.addEventListener('pointerup',pressRelease,{passive:true});
+document.addEventListener('pointercancel',pressRelease,{passive:true});
+/* an empty touchstart on the document is what makes iOS Safari treat the page as
+   touch-interactive; without it the first tap on some elements is swallowed */
+document.addEventListener('touchstart',function(){},{passive:true});
+
+/* =========================================================================
+   CAMERA
+   getUserMedia, with the file picker always reachable as a fallback: on a desktop
+   browser, a denied permission or a locked-down phone it is the only path.
+   ========================================================================= */
+var camStream=null,camUse='coord',camFacing='environment';
+
+function camSupported(){
+ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+}
+function pickFile(use){ $(use==='coord'?'coordFile':'postFile').click(); }
+function shotEntry(use){
+ /* no camera at all: go straight to the picker rather than showing an error */
+ if(!camSupported()){ pickFile(use); return; }
+ camUse=use;
+ setTx('camHint',t(use==='coord'?'camHintC':'camHintP'));
+ setTx('camAlt',t('camAlt'));
+ setTx('camFlip',t('camFlip'));
+ $('cam').classList.remove('err');
+ $('cam').classList.add('on');
+ startCam();
+}
+function startCam(){
+ stopCam();
+ navigator.mediaDevices.getUserMedia({
+  video:{facingMode:camFacing,width:{ideal:1280},height:{ideal:1280}},audio:false
+ }).then(function(st){
+  camStream=st;
+  var v=$('camV');
+  v.srcObject=st;
+  v.classList.toggle('mirror',camFacing==='user');
+  var pl=v.play(); if(pl&&pl['catch']) pl['catch'](function(){});
+  $('cam').classList.remove('err');
+ })['catch'](function(err){
+  var denied=err&&(err.name==='NotAllowedError'||err.name==='SecurityError');
+  camFail(t(denied?'camDenied':'camNo'));
+ });
+}
+function camFail(msg){ setTx('camErr',msg); $('cam').classList.add('err'); }
+function stopCam(){
+ /* release the hardware, or the camera light stays on after the overlay closes */
+ if(camStream){ camStream.getTracks().forEach(function(tr){ try{tr.stop()}catch(e){} }); camStream=null; }
+ var v=$('camV'); if(v) v.srcObject=null;
+}
+function closeCam(){ stopCam(); $('cam').classList.remove('on'); }
+function shoot(){
+ var v=$('camV');
+ if(!camStream||!v.videoWidth){ camFail(t('camNo')); return; }
+ var fl=$('camFlash');
+ fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+ buzz(14);
+ var cv=document.createElement('canvas');
+ var s=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));
+ cv.width=Math.round(v.videoWidth*s); cv.height=Math.round(v.videoHeight*s);
+ var cx=cv.getContext('2d');
+ /* keep what you saw: the selfie preview is mirrored, so the capture is too */
+ if(camFacing==='user'){ cx.translate(cv.width,0); cx.scale(-1,1); }
+ cx.drawImage(v,0,0,cv.width,cv.height);
+ var use=camUse;
+ closeCam();
+ if(use==='coord') useCoordCanvas(cv); else usePostCanvas(cv);
+}
+$('camX').addEventListener('click',closeCam);
+$('camShut').addEventListener('click',shoot);
+$('camFlip').addEventListener('click',function(){
+ camFacing = camFacing==='environment' ? 'user' : 'environment';
+ startCam();
+});
+$('camAlt').addEventListener('click',function(){ var u=camUse; closeCam(); pickFile(u); });
+
+/* =========================================================================
+   CURRENT LOCATION
+   ME starts as a fixed Shibuya point so the app works before — and without —
+   permission. We never ask on load: a prompt before the user has done anything
+   is how permission gets denied for good. Nothing silently claims to know where
+   they are; the route label and the distance note say which basis is in use.
+   ========================================================================= */
+var ME0=[ME[0],ME[1]],meLive=false,meMarker=null;
+
+function drawMe(){
+ if(typeof map==='undefined'||!map||!meLive) return;
+ if(!meMarker){
+  var el=document.createElement('div');
+  el.className='mepin';
+  el.innerHTML='<i></i>';
+  meMarker=new maplibregl.Marker({element:el}).setLngLat([ME[0],ME[1]]).addTo(map);
+ }else meMarker.setLngLat([ME[0],ME[1]]);
+}
+function applyMe(ll,quiet){
+ ME[0]=ll[0]; ME[1]=ll[1]; meLive=true;
+ $('locbtn').classList.add('live');
+ drawMe();
+ renderRail(); renderFit(); renderSaved(); renderDates();
+ if(typeof map!=='undefined'&&map){
+  map.easeTo({center:[ME[0],ME[1]],zoom:Math.max(map.getZoom(),14.2),duration:650});
+ }
+ if(!quiet) toast(t('locOn'));
+}
+function locate(){
+ if(!navigator.geolocation){ toast(t('locNo')); return; }
+ var b=$('locbtn'); b.classList.add('busy'); toast(t('locBusy'));
+ navigator.geolocation.getCurrentPosition(function(p){
+  b.classList.remove('busy');
+  var ll=[p.coords.longitude,p.coords.latitude];
+  /* outside the covered area the distances would be meaningless, so say so and
+     keep the Shibuya basis instead of pretending */
+  if(hav(ME0,ll)>40){ toast(t('locFar')); return; }
+  applyMe(ll,false);
+ },function(err){
+  b.classList.remove('busy');
+  toast(t(err&&err.code===1?'locDenied':'locNo'));
+ },{enableHighAccuracy:true,timeout:9000,maximumAge:60000});
+}
+$('locbtn').addEventListener('click',locate);
+
+/* =========================================================================
+   SHEET DRAG
+   The grabber is drawn, so it has to work. Drag from the grabber or the photo
+   header; release short of the threshold and the sheet springs back.
+   ========================================================================= */
+(function(){
+ var sh=$('sheet'),sc=$('scrim'),y0=0,dy=0,on=false,h=0;
+ function start(e){
+  if(!sh.classList.contains('on')) return;
+  if(!e.target.closest||!e.target.closest('.grab,.hero')) return;
+  y0=e.clientY; dy=0; on=true; h=sh.getBoundingClientRect().height||600;
+  sh.style.transition='none';
+ }
+ function move(e){
+  if(!on) return;
+  dy=e.clientY-y0;
+  if(dy<0) dy*=0.24;                       /* resist upward: it is already up */
+  sh.style.transform='translateY('+dy+'px)';
+  sc.style.opacity=String(Math.max(0,Math.min(1,1-dy/(h*0.85))));
+ }
+ function end(){
+  if(!on) return;
+  on=false;
+  sh.style.transition=''; sh.style.transform=''; sc.style.opacity='';
+  if(dy>Math.min(140,h*0.26)){ buzz(8); closeSheet(); }
+ }
+ sh.addEventListener('pointerdown',start,{passive:true});
+ document.addEventListener('pointermove',move,{passive:true});
+ document.addEventListener('pointerup',end,{passive:true});
+ document.addEventListener('pointercancel',end,{passive:true});
 })();
 </script>
 </body>
