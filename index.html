@@ -3008,9 +3008,13 @@ var TAP_SEL='.tappable,.btn,.tab,.shoot,.chip,.wchip,.card,.item,.ca,.mg,.pk,.gs
  +'.themebtn,.locbtn,.pin,.bub,.onb .start,.onb .skip,.onb .langtop span,.sugg span,.th,.setrow';
 var WIDE_SEL='.search,.shot,.card,.item,.setrow,.ca,.mg,.coursebtn';
 
+/* Chrome refuses navigator.vibrate until the frame has had a real tap and logs an
+   error every time, so wait for one trusted gesture before ever calling it. */
+var tapped=false;
 function buzz(ms){
  /* Android only. iOS Safari has no Vibration API at all, so the visual press
     below is the entire feedback there — never gate the feel on this working. */
+ if(!tapped) return;
  try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){}
 }
 var pressEl=null,pressTmr=null;
@@ -3023,6 +3027,7 @@ function pressRelease(){
  pressTmr=setTimeout(function(){ el.classList.remove('released'); },220);
 }
 document.addEventListener('pointerdown',function(e){
+ if(e.isTrusted) tapped=true;
  var el=(e.target&&e.target.closest)? e.target.closest(TAP_SEL) : null;
  if(!el) return;
  pressRelease();
