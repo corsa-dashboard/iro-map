@@ -17,7 +17,7 @@
   --inv-bg:#F4F5F7; --inv-tx:#0A0C11; --ring:rgba(255,255,255,.96);
   --pinbd:#0B0D13; --map-bg:#0A0C11; --bld:#1B2029;
   --anime:#C9A7FF; --view:#7FD4FF; --wall:#FF9DB8; --retro:#FFB25E; --night:#7FA8FF; --nature:#8FD67F;
-  --gold:#FFD489; --rise:#FF5E7A; --new:#5BE8B5;
+  --gold:#FFD489; --rise:#FF5E7A; --new:#5BE8B5; --new-tx:#5BE8B5;
 }
 body[data-theme="light"]{
   --bg:#FFFFFF; --panel:#FAFAF8; --panel2:#F3F3F0; --line:rgba(0,0,0,.10);
@@ -26,7 +26,7 @@ body[data-theme="light"]{
   --inv-bg:#0B0C0F; --inv-tx:#FFFFFF; --ring:#FFFFFF;
   --pinbd:#FFFFFF; --map-bg:#EFEFEA; --bld:#DCDCD4;
   --anime:#9B6BF0; --view:#2FA8E0; --wall:#FF6E96; --retro:#F08B2A; --night:#4A7DF0; --nature:#5CB049;
-  --gold:#C99327; --rise:#E53757; --new:#12A87A;
+  --gold:#C99327; --rise:#E53757; --new:#12A87A; --new-tx:#0A6B4D;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* overscroll-behavior:none stops the whole page bouncing when the map or a list hits its end */
@@ -501,6 +501,52 @@ body[data-theme="light"] .note{text-shadow:0 1px 2px rgba(255,255,255,.7)}
 .onb .pick+*{margin-top:22px}
 .search .mb{cursor:pointer}
 .onb.on ~ .app .themebtn,.onb.on ~ .app .cmpbtn,.onb.on ~ .app .locbtn{display:none}
+
+/* ===== SHOT DIRECTION (sheet) ===== */
+.shotdir{display:flex;align-items:center;gap:12px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:12px;padding:12px}
+.sd-face svg{width:40px;height:40px;display:block}
+.sd-face circle{fill:none;stroke:var(--line);stroke-width:1.6}
+.sd-face path{fill:var(--tx);transition:transform .2s ease;transform-origin:20px 20px}
+.sd-txt{flex:1;min-width:0}
+.sd-txt strong{display:block;font-size:16px;font-weight:650;letter-spacing:-.01em}
+.sd-txt em{display:block;font-size:11px;color:var(--tx2);font-style:normal;margin-top:2px}
+.shotdir .btn.sm{flex:none;padding:0 14px}
+
+/* ===== GUIDE ===== */
+.guide{position:fixed;inset:0;z-index:60;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));
+  opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s}
+.guide.on{opacity:1;visibility:visible}
+.g-head{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.g-head b{display:block;font-size:18px;font-weight:650;letter-spacing:-.01em}
+.g-head em{display:block;font-size:12px;color:var(--tx2);font-style:normal;margin-top:3px}
+.g-x{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel2)}
+.g-x svg{width:18px;height:18px;stroke:var(--tx);fill:none;stroke-width:1.9;stroke-linecap:round}
+.g-dial{position:relative;width:220px;height:220px;margin:22px 0 4px}
+#gRing{position:absolute;inset:0;width:220px;height:220px;transform:rotate(-90deg)}
+.g-r1{fill:none;stroke:var(--line);stroke-width:5}
+.g-r2{fill:none;stroke:var(--tx);stroke-width:5;stroke-linecap:round;
+  stroke-dasharray:603;stroke-dashoffset:603;transition:stroke-dashoffset .3s ease,stroke .3s ease}
+#gTicks line{stroke:var(--line);stroke-width:1.5}
+.g-arrow{position:absolute;inset:0;display:grid;place-items:start center;padding-top:16px;
+  transition:transform .18s ease}
+.g-arrow svg{width:34px;height:34px}
+.g-arrow path{fill:var(--tx)}
+.g-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.g-mid strong{font-size:33px;font-weight:650;letter-spacing:-.03em;line-height:1}
+.g-mid em{font-size:12px;color:var(--tx2);font-style:normal;margin-top:4px}
+.g-say{font-size:16px;font-weight:650;text-align:center;margin:14px 0 0;min-height:22px}
+.guide.hit .g-r2{stroke:var(--new)}
+.guide.hit .g-arrow path{fill:var(--new)}
+.guide.hit .g-say{color:var(--new-tx)}
+.g-rows{display:flex;gap:10px;width:100%;margin-top:18px}
+.g-rows>div{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.g-rows em{display:block;font-size:11px;color:var(--tx2);font-style:normal}
+.g-rows strong{display:block;font-size:18px;font-weight:650;margin-top:3px;letter-spacing:-.01em}
+.g-acc{font-size:11px;color:var(--tx3);text-align:center;margin-top:14px;line-height:1.5;max-width:300px}
 body.nomap .themebtn{display:none}
 .onb h1{font-size:33px;font-weight:700;letter-spacing:-.03em;line-height:1.22}
 .onb h1 span{background:linear-gradient(100deg,var(--wall),var(--anime) 50%,var(--view));
@@ -616,6 +662,29 @@ body.nomap .themebtn{display:none}
 </div>
 <div class="locbtn" id="locbtn" role="button" aria-label="locate">
   <svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+</div>
+
+<!-- ============ GUIDE ============ -->
+<div class="guide" id="guide" aria-hidden="true">
+  <div class="g-head">
+    <div><b id="gName"></b><em id="gArea"></em></div>
+    <div class="g-x" id="gClose" role="button" aria-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+  </div>
+  <div class="g-dial" id="gDial">
+    <svg viewBox="0 0 220 220" id="gRing">
+      <circle class="g-r1" cx="110" cy="110" r="96"/>
+      <circle class="g-r2" cx="110" cy="110" r="96" id="gProg"/>
+      <g id="gTicks"></g>
+    </svg>
+    <div class="g-arrow" id="gArrow"><svg viewBox="0 0 60 60"><path d="M30 6l15 42-15-10-15 10z"/></svg></div>
+    <div class="g-mid"><strong id="gBig">—</strong><em id="gBigU"></em></div>
+  </div>
+  <div class="g-say" id="gSay"></div>
+  <div class="g-rows">
+    <div><em id="gDistL">立ち位置まで</em><strong id="gDist">—</strong></div>
+    <div><em id="gTurnL">向き</em><strong id="gTurn">—</strong></div>
+  </div>
+  <p class="g-acc" id="gAcc"></p>
 </div>
 
 <!-- ============ MAP ============ -->
@@ -865,6 +934,13 @@ body.nomap .themebtn{display:none}
       <span id="cautionB"></span>
     </div>
 
+    <p class="label" id="lblShot">この構図</p>
+    <div class="shotdir" id="shotDir">
+      <div class="sd-face" id="sdFace"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><path id="sdNeedle" d="M26 13l-4.6 9.2L12.2 27l4.6-9.2z"/></svg></div>
+      <div class="sd-txt"><strong id="sdVal">—</strong><em id="sdSub"></em></div>
+      <div class="btn sm" id="sdAct"><span id="sdActT">この向きへ案内</span></div>
+    </div>
+
     <p class="label" id="lblHm">服との相性</p>
     <div class="hmrow"><b id="hmVal">—<s>点</s></b><span id="hmWhy"></span></div>
     <div class="hmbar"><i id="hmBar" style="width:0%"></i></div>
@@ -968,6 +1044,16 @@ var T={
   cmpNo:'この端末では方位を取れません。北が上のままです。',
   cmpDenied:'方位センサーが許可されていません。北が上のままです。',
   cmpRough:'方位がずれています。8の字に振ると直ります。',
+  lblShot:'この構図',sdGo:'この向きへ案内',sdRec:'この構図の向きを記録',
+  sdNone:'まだ誰も記録していません',sdHave:'記録済み',
+  sdRecOk:'向きを記録しました',sdRecNo:'向きを記録できませんでした',
+  gDistL:'立ち位置まで',gTurnL:'向き',gArrived:'ここです',gAligned:'この向き。撮ってください',
+  gWalk:'立ち位置へ向かってください',gFacing:'向きは合っています。立ち位置は写真で合わせてください',gTurnR:'右へ',gTurnL2:'左へ',
+  gNoGps:'現在地が取れないので、向きだけ案内します',
+  gNoCmp:'方位が取れないので、距離だけ案内します',
+  gRough:'GPSの誤差が大きいので、ここから先は写真を見て合わせてください',
+  gAccFmt:'GPSの誤差 約{a}m',gFar:'対象エリアの外です',
+  dirN:'北',dirNE:'北東',dirE:'東',dirSE:'南東',dirS:'南',dirSW:'南西',dirW:'西',dirNW:'北西',
   fromMe:'現在地 →',fromSb:'渋谷から →',
   baseMe:'現在地からの直線距離の目安',baseSb:'渋谷を基準にした直線距離の目安',
   lblHm:'服との相性',lblCol:'この場所の色',lblStat:'この場所の数字',
@@ -1057,6 +1143,16 @@ var T={
   cmpNo:'This device cannot read a compass. North stays up.',
   cmpDenied:'Compass access is not allowed. North stays up.',
   cmpRough:'The compass is off. Wave the phone in a figure of eight.',
+  lblShot:'This shot',sdGo:'Guide me there',sdRec:'Record this direction',
+  sdNone:'Nobody has recorded this yet',sdHave:'Recorded',
+  sdRecOk:'Direction recorded',sdRecNo:'Could not record the direction',
+  gDistL:'To the spot',gTurnL:'Facing',gArrived:'This is the spot',gAligned:'This way. Take the shot',
+  gWalk:'Walk to the spot',gFacing:'The facing is right. Line the spot up against the photo.',gTurnR:'Turn right',gTurnL2:'Turn left',
+  gNoGps:'No location, so only the direction is shown',
+  gNoCmp:'No compass, so only the distance is shown',
+  gRough:'GPS is too rough from here. Line it up by eye against the photo.',
+  gAccFmt:'GPS accurate to about {a}m',gFar:'Outside the covered area',
+  dirN:'N',dirNE:'NE',dirE:'E',dirSE:'SE',dirS:'S',dirSW:'SW',dirW:'W',dirNW:'NW',
   fromMe:'From here →',fromSb:'From Shibuya →',
   baseMe:'Straight-line estimate from you',baseSb:'Straight-line estimate from Shibuya',
   lblHm:'Match with your outfit',lblCol:'Colours here',lblStat:'Numbers here',
@@ -1146,6 +1242,16 @@ var T={
   cmpNo:'이 기기에서는 방위를 가져올 수 없습니다. 북쪽이 위로 유지됩니다.',
   cmpDenied:'방위 센서가 허용되지 않았습니다. 북쪽이 위로 유지됩니다.',
   cmpRough:'방위가 어긋나 있습니다. 8자로 흔들면 보정됩니다.',
+  lblShot:'이 구도',sdGo:'이 방향으로 안내',sdRec:'이 구도의 방향 기록',
+  sdNone:'아직 아무도 기록하지 않았습니다',sdHave:'기록됨',
+  sdRecOk:'방향을 기록했습니다',sdRecNo:'방향을 기록하지 못했습니다',
+  gDistL:'위치까지',gTurnL:'방향',gArrived:'여기입니다',gAligned:'이 방향. 촬영하세요',
+  gWalk:'위치로 이동하세요',gFacing:'방향은 맞습니다. 위치는 사진을 보고 맞춰 주세요',gTurnR:'오른쪽으로',gTurnL2:'왼쪽으로',
+  gNoGps:'현재 위치를 가져올 수 없어 방향만 안내합니다',
+  gNoCmp:'방위를 가져올 수 없어 거리만 안내합니다',
+  gRough:'GPS 오차가 커서 여기서부터는 사진을 보고 맞춰 주세요',
+  gAccFmt:'GPS 오차 약 {a}m',gFar:'대상 지역 밖입니다',
+  dirN:'북',dirNE:'북동',dirE:'동',dirSE:'남동',dirS:'남',dirSW:'남서',dirW:'서',dirNW:'북서',
   fromMe:'현재 위치 →',fromSb:'시부야에서 →',
   baseMe:'현재 위치 기준 직선거리 목표치',baseSb:'시부야 기준 직선거리 목표치',
   lblHm:'옷과의 궁합',lblCol:'이 장소의 색',lblStat:'이 장소의 숫자',
@@ -1226,6 +1332,16 @@ var T={
   cmpNo:'此设备无法获取方位，保持北方朝上。',
   cmpDenied:'未允许使用方位传感器，保持北方朝上。',
   cmpRough:'方位有偏差，请把手机按8字形晃动。',
+  lblShot:'这个构图',sdGo:'按这个方向引导',sdRec:'记录这个构图的方向',
+  sdNone:'还没有人记录过',sdHave:'已记录',
+  sdRecOk:'已记录方向',sdRecNo:'无法记录方向',
+  gDistL:'距离拍摄位',gTurnL:'朝向',gArrived:'就是这里',gAligned:'就是这个方向，可以拍了',
+  gWalk:'请走到拍摄位',gFacing:'朝向正确。拍摄位请对照照片确认',gTurnR:'向右转',gTurnL2:'向左转',
+  gNoGps:'无法获取位置，只引导方向',
+  gNoCmp:'无法获取方位，只显示距离',
+  gRough:'GPS误差较大，之后请对照照片用眼睛对准',
+  gAccFmt:'GPS误差约{a}m',gFar:'在覆盖范围之外',
+  dirN:'北',dirNE:'东北',dirE:'东',dirSE:'东南',dirS:'南',dirSW:'西南',dirW:'西',dirNW:'西北',
   fromMe:'从当前位置 →',fromSb:'从涩谷 →',
   baseMe:'以当前位置为基准的直线距离参考',baseSb:'以涩谷为基准的直线距离参考',
   lblHm:'与衣服的搭配度',lblCol:'这里的颜色',lblStat:'这里的数字',
@@ -1309,6 +1425,16 @@ T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
  o.cmpNo='此裝置無法取得方位，保持北方朝上。';
  o.cmpDenied='未允許使用方位感測器，保持北方朝上。';
  o.cmpRough='方位有偏差，請把手機以8字形晃動。';
+ o.lblShot='這個構圖';o.sdGo='依這個方向引導';o.sdRec='記錄這個構圖的方向';
+ o.sdNone='還沒有人記錄過';o.sdHave='已記錄';
+ o.sdRecOk='已記錄方向';o.sdRecNo='無法記錄方向';
+ o.gDistL='距離拍攝位';o.gTurnL='朝向';o.gArrived='就是這裡';o.gAligned='就是這個方向，可以拍了';
+ o.gWalk='請走到拍攝位';o.gFacing='朝向正確。拍攝位請對照照片確認';o.gTurnR='向右轉';o.gTurnL2='向左轉';
+ o.gNoGps='無法取得位置，只引導方向';
+ o.gNoCmp='無法取得方位，只顯示距離';
+ o.gRough='GPS誤差較大，之後請對照照片用眼睛對準';
+ o.gAccFmt='GPS誤差約{a}m';o.gFar='在涵蓋範圍之外';
+ o.dirN='北';o.dirNE='東北';o.dirE='東';o.dirSE='東南';o.dirS='南';o.dirSW='西南';o.dirW='西';o.dirNW='西北';
  o.fromMe='從目前位置 →';o.fromSb='從澀谷 →';
  o.baseMe='以目前位置為基準的直線距離參考';o.baseSb='以澀谷為基準的直線距離參考';
  o.dataT='資料存放位置';
@@ -1381,24 +1507,25 @@ var WORKS=[
    c:genre  h:editorial pick 1-10  ll:[lng,lat]  p:palette key
    se: a|sp|su|au|wi   bt: time key   cr: 0-2 crowd
    s/sen: one-line note   w:[work ids]  nw:new  dg:[flags]  sd: days since newest photo
+   bg: recorded camera bearing in degrees (0=north). Absent = nobody has recorded it yet.
 ================================================================= */
 var SPOT=[
 /* --- 渋谷・原宿 --- */
-{n:'渋谷スカイ',en:'Shibuya Sky',ko:'시부야 스카이',zh:'涩谷天空展望台',zt:'澀谷天空展望台',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'view',h:10,ll:[139.7016,35.6580],p:'sunset',se:'a',bt:'evening',cr:2,s:'日没20分前がいい',sen:'20 minutes before sunset',w:['w6'],dg:['crowd'],sd:4},
-{n:'キャットストリート',en:'Cat Street',ko:'캣 스트리트',zh:'猫街',zt:'貓街',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:9,ll:[139.7070,35.6680],p:'pinkwall',se:'a',bt:'afternoon',cr:2,s:'壁の色が季節で変わる',sen:'The wall colour changes with the season',sd:9},
-{n:'宮下公園 ルーフトップ',en:'Miyashita Park Rooftop',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'view',h:8,ll:[139.7030,35.6615],p:'glass',se:'a',bt:'evening',cr:1,s:'芝と高架が同時に入る',sen:'Lawn and railway in one frame',sd:16},
-{n:'渋谷 のんべい横丁',en:'Nonbei Yokocho',ko:'논베이 요코초',zh:'饮兵卫横丁',zt:'飲兵衛橫丁',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'retro',h:8,ll:[139.7020,35.6594],p:'amber',se:'a',bt:'night',cr:1,s:'提灯の色が濃く出る',sen:'Lantern colour reads strong',dg:['priv','night'],sd:22},
-{n:'竹下通り',en:'Takeshita Street',ko:'다케시타 거리',zh:'竹下通',zt:'竹下通',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:8,ll:[139.7066,35.6712],p:'neon',se:'a',bt:'noon',cr:2,s:'看板の色が密集する',sen:'A dense wall of signage',dg:['crowd'],sd:3},
-{n:'明治神宮 参道',en:'Meiji Jingu Approach',ko:'메이지 신궁 참배길',zh:'明治神宫参道',zt:'明治神宮參道',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'retro',h:9,ll:[139.6993,35.6764],p:'moss',se:'a',bt:'morning',cr:1,s:'朝の斜光が砂利に落ちる',sen:'Morning light across the gravel',w:['w5'],dg:['perm'],sd:11},
-{n:'原宿 ミラー壁',en:'Harajuku Mirror Wall',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:7,ll:[139.7055,35.6695],p:'glass',se:'a',bt:'afternoon',cr:1,s:'自分と空が同時に写る',sen:'You and the sky in one shot',nw:1,sd:1},
-{n:'渋谷スクランブル交差点',en:'Shibuya Crossing',ko:'시부야 스크램블 교차로',zh:'涩谷十字路口',zt:'澀谷十字路口',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'night',h:10,ll:[139.7005,35.6595],p:'neon',se:'a',bt:'night',cr:2,s:'雨の夜が一番いい',sen:'Best on a wet night',w:['w6'],dg:['road','crowd'],sd:2},
-{n:'代々木公園 けやき並木',en:'Yoyogi Keyaki Avenue',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'代々木',ae:'Yoyogi',c:'nature',h:8,ll:[139.6945,35.6700],p:'autumn',se:'au',bt:'afternoon',cr:1,s:'11月下旬が色のピーク',sen:'Peak colour in late November',sd:34},
+{n:'渋谷スカイ',en:'Shibuya Sky',ko:'시부야 스카이',zh:'涩谷天空展望台',zt:'澀谷天空展望台',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'view',h:10,ll:[139.7016,35.6580],p:'sunset',se:'a',bt:'evening',cr:2,s:'日没20分前がいい',sen:'20 minutes before sunset',w:['w6'],dg:['crowd'],bg:265,sd:4},
+{n:'キャットストリート',en:'Cat Street',ko:'캣 스트리트',zh:'猫街',zt:'貓街',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:9,ll:[139.7070,35.6680],p:'pinkwall',se:'a',bt:'afternoon',cr:2,s:'壁の色が季節で変わる',sen:'The wall colour changes with the season',bg:200,sd:9},
+{n:'宮下公園 ルーフトップ',en:'Miyashita Park Rooftop',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'view',h:8,ll:[139.7030,35.6615],p:'glass',se:'a',bt:'evening',cr:1,s:'芝と高架が同時に入る',sen:'Lawn and railway in one frame',bg:285,sd:16},
+{n:'渋谷 のんべい横丁',en:'Nonbei Yokocho',ko:'논베이 요코초',zh:'饮兵卫横丁',zt:'飲兵衛橫丁',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'retro',h:8,ll:[139.7020,35.6594],p:'amber',se:'a',bt:'night',cr:1,s:'提灯の色が濃く出る',sen:'Lantern colour reads strong',dg:['priv','night'],bg:345,sd:22},
+{n:'竹下通り',en:'Takeshita Street',ko:'다케시타 거리',zh:'竹下通',zt:'竹下通',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:8,ll:[139.7066,35.6712],p:'neon',se:'a',bt:'noon',cr:2,s:'看板の色が密集する',sen:'A dense wall of signage',dg:['crowd'],bg:95,sd:3},
+{n:'明治神宮 参道',en:'Meiji Jingu Approach',ko:'메이지 신궁 참배길',zh:'明治神宫参道',zt:'明治神宮參道',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'retro',h:9,ll:[139.6993,35.6764],p:'moss',se:'a',bt:'morning',cr:1,s:'朝の斜光が砂利に落ちる',sen:'Morning light across the gravel',w:['w5'],dg:['perm'],bg:20,sd:11},
+{n:'原宿 ミラー壁',en:'Harajuku Mirror Wall',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:7,ll:[139.7055,35.6695],p:'glass',se:'a',bt:'afternoon',cr:1,s:'自分と空が同時に写る',sen:'You and the sky in one shot',nw:1,bg:75,sd:1},
+{n:'渋谷スクランブル交差点',en:'Shibuya Crossing',ko:'시부야 스크램블 교차로',zh:'涩谷十字路口',zt:'澀谷十字路口',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'night',h:10,ll:[139.7005,35.6595],p:'neon',se:'a',bt:'night',cr:2,s:'雨の夜が一番いい',sen:'Best on a wet night',w:['w6'],dg:['road','crowd'],bg:230,sd:2},
+{n:'代々木公園 けやき並木',en:'Yoyogi Keyaki Avenue',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'代々木',ae:'Yoyogi',c:'nature',h:8,ll:[139.6945,35.6700],p:'autumn',se:'au',bt:'afternoon',cr:1,s:'11月下旬が色のピーク',sen:'Peak colour in late November',bg:160,sd:34},
 {n:'代々木公園 冬の灯り',en:'Yoyogi Winter Lights',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'代々木',ae:'Yoyogi',c:'night',h:7,ll:[139.6950,35.6720],p:'indigo',se:'wi',bt:'night',cr:2,s:'12月だけ青くなる',sen:'Turns blue in December only',sd:7},
 
 /* --- 中目黒・代官山・恵比寿 --- */
-{n:'目黒川の桜',en:'Meguro River Cherry Blossoms',ko:'메구로가와 벚꽃',zh:'目黑川樱花',zt:'目黑川櫻花',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'nature',h:10,ll:[139.6964,35.6447],p:'sakura',se:'sp',bt:'evening',cr:2,s:'3月下旬が見頃',sen:'Peak in late March',w:['w5'],dg:['crowd'],sd:1},
-{n:'中目黒高架下',en:'Nakameguro Under the Tracks',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'wall',h:8,ll:[139.6996,35.6438],p:'lavend',se:'a',bt:'night',cr:1,s:'レトロな色が出る',sen:'A retro cast under the lights',dg:['rail'],sd:13},
-{n:'代官山 蔦屋書店',en:'Daikanyama T-Site',ko:'다이칸야마 츠타야',zh:'代官山茑屋书店',zt:'代官山蔦屋書店',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'代官山',ae:'Daikanyama',c:'nature',h:7,ll:[139.6972,35.6490],p:'moss',se:'a',bt:'morning',cr:0,s:'午前の光がきれい',sen:'Lovely in the morning',dg:['perm'],sd:28},
+{n:'目黒川の桜',en:'Meguro River Cherry Blossoms',ko:'메구로가와 벚꽃',zh:'目黑川樱花',zt:'目黑川櫻花',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'nature',h:10,ll:[139.6964,35.6447],p:'sakura',se:'sp',bt:'evening',cr:2,s:'3月下旬が見頃',sen:'Peak in late March',w:['w5'],dg:['crowd'],bg:310,sd:1},
+{n:'中目黒高架下',en:'Nakameguro Under the Tracks',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'wall',h:8,ll:[139.6996,35.6438],p:'lavend',se:'a',bt:'night',cr:1,s:'レトロな色が出る',sen:'A retro cast under the lights',dg:['rail'],bg:130,sd:13},
+{n:'代官山 蔦屋書店',en:'Daikanyama T-Site',ko:'다이칸야마 츠타야',zh:'代官山茑屋书店',zt:'代官山蔦屋書店',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'代官山',ae:'Daikanyama',c:'nature',h:7,ll:[139.6972,35.6490],p:'moss',se:'a',bt:'morning',cr:0,s:'午前の光がきれい',sen:'Lovely in the morning',dg:['perm'],bg:240,sd:28},
 {n:'恵比寿ガーデンプレイス',en:'Yebisu Garden Place',ko:'에비스 가든플레이스',zh:'惠比寿花园广场',zt:'惠比壽花園廣場',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'恵比寿',ae:'Ebisu',c:'night',h:7,ll:[139.7133,35.6424],p:'bluehr',se:'wi',bt:'night',cr:1,s:'青い時間が狙い目',sen:'Aim for the blue hour',sd:6},
 {n:'代官山 アドレス壁',en:'Daikanyama Address Wall',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'代官山',ae:'Daikanyama',c:'wall',h:6,ll:[139.7030,35.6485],p:'cream',se:'a',bt:'afternoon',cr:0,s:'白い壁に影が伸びる',sen:'Long shadows on a white wall',nw:1,sd:2},
 {n:'中目黒 青葉台の坂',en:'Aobadai Slope',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'view',h:6,ll:[139.6935,35.6480],p:'beige',se:'a',bt:'evening',cr:0,s:'坂の上から街が抜ける',sen:'The city opens up from the top',dg:['priv','road'],sd:41},
@@ -2594,6 +2721,9 @@ function openSheet(i){
   $('cautionB').textContent=s.dg.map(function(f){return t('flag_'+f)}).join(' ・ ');
  }else $('spotCaution').style.display='none';
 
+ /* shot direction */
+ if(typeof renderShotDir==='function') renderShotDir(s);
+
  /* harmony */
  var h=hscore(s);
  if(h){
@@ -3361,6 +3491,7 @@ function cmpStart(){
    var cur=map.getBearing(), want=-CMP.smooth;
    if(Math.abs(((want-cur+540)%360)-180)>1) map.setBearing(want);
   }
+  if(typeof GUIDE!=='undefined'&&GUIDE.on) paintGuide();
  };
  window.addEventListener('deviceorientationabsolute',CMP.handler,true);
  window.addEventListener('deviceorientation',CMP.handler,true);
@@ -3384,6 +3515,208 @@ function compass(){
  }
 }
 $('cmpbtn').addEventListener('click',compass);
+
+/* =========================================================================
+   SHOT DIRECTION — record a camera bearing, and guide someone back to it.
+
+   Competing pilgrimage apps store a spot as latitude and longitude only, so
+   they can show you the frame but never which way it was shot. A bearing is
+   the missing half, and it is cheap: the compass already reads it.
+
+   Honesty rules this screen. GPS in a city is routinely 20-30m out between
+   tall buildings, so a confident "3m to go" would be a lie. The accuracy the
+   device reports is shown, and once the remaining distance falls inside that
+   error the screen stops pretending and hands over to the eye.
+   ========================================================================= */
+var GUIDE={on:false,i:-1,watch:null,me:null,acc:null,hit:false};
+var BEAR={};                                  /* user recordings, by spot name */
+try{ BEAR=JSON.parse(localStorage.getItem('iro_bear')||'{}'); }catch(e){ BEAR={}; }
+
+function spBear(s){ var b=BEAR[s.n]; return (typeof b==='number')?b:(typeof s.bg==='number'?s.bg:null); }
+function spBearAt(s){ var a=BEAR[s.n+'@']; return (a&&a.length===2)?a:s.ll; }
+function compass16(d){
+ var k=['dirN','dirNE','dirE','dirSE','dirS','dirSW','dirW','dirNW'];
+ return t(k[Math.round(((d%360)+360)%360/45)%8]);
+}
+/* metres between two [lng,lat] points */
+function metres(a,b){
+ var R=6371000, p1=a[1]*Math.PI/180, p2=b[1]*Math.PI/180;
+ var dp=(b[1]-a[1])*Math.PI/180, dl=(b[0]-a[0])*Math.PI/180;
+ var x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+ return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+/* initial bearing from a to b, in degrees from north */
+function bearTo(a,b){
+ var p1=a[1]*Math.PI/180, p2=b[1]*Math.PI/180, dl=(b[0]-a[0])*Math.PI/180;
+ var y=Math.sin(dl)*Math.cos(p2);
+ var x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
+ return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function signedTurn(from,to){ return ((to-from+540)%360)-180; }
+
+/* ---------- the sheet block ---------- */
+function renderShotDir(s){
+ var b=spBear(s), face=$('sdFace').querySelector('path');
+ setTx('lblShot',t('lblShot'));
+ if(b===null){
+  $('sdVal').textContent='—';
+  $('sdSub').textContent=t('sdNone');
+  face.style.transform='';
+  $('sdFace').style.opacity='.35';
+  setTx('sdActT',t('sdRec'));
+  $('sdAct').classList.add('sec');
+ }else{
+  $('sdVal').textContent=compass16(b)+' ・ '+Math.round(b)+'°';
+  $('sdSub').textContent=t('sdHave');
+  face.style.transform='rotate('+b.toFixed(1)+'deg)';
+  $('sdFace').style.opacity='1';
+  setTx('sdActT',t('sdGo'));
+  $('sdAct').classList.remove('sec');
+ }
+}
+$('sdAct').addEventListener('click',function(){
+ if(cur<0) return;
+ var s=sp(cur);
+ if(spBear(s)===null) recordBearing(s); else openGuide(cur);
+});
+
+/* ---------- recording ---------- */
+function recordBearing(s){
+ /* The bearing must come from the compass, so the permission tap comes first.
+    Position is a bonus: without it we still keep the direction. */
+ function save(deg){
+  BEAR[s.n]=deg;
+  if(GUIDE.me) BEAR[s.n+'@']=GUIDE.me;
+  try{ localStorage.setItem('iro_bear',JSON.stringify(BEAR)); }catch(e){}
+  buzz(10); toast(t('sdRecOk')); renderShotDir(s);
+ }
+ function grab(){
+  var got=false;
+  var h=function(e){
+   var d=cmpAngle(e); if(d===null) return;
+   got=true;
+   window.removeEventListener('deviceorientationabsolute',h,true);
+   window.removeEventListener('deviceorientation',h,true);
+   navigator.geolocation&&navigator.geolocation.getCurrentPosition(function(p){
+    GUIDE.me=[p.coords.longitude,p.coords.latitude]; save(d);
+   },function(){ save(d); },{enableHighAccuracy:true,timeout:4000});
+  };
+  window.addEventListener('deviceorientationabsolute',h,true);
+  window.addEventListener('deviceorientation',h,true);
+  setTimeout(function(){
+   if(got) return;
+   window.removeEventListener('deviceorientationabsolute',h,true);
+   window.removeEventListener('deviceorientation',h,true);
+   toast(t('cmpNo'));
+  },2500);
+ }
+ if(!('DeviceOrientationEvent' in window)){ toast(t('cmpNo')); return; }
+ var R=window.DeviceOrientationEvent.requestPermission;
+ if(typeof R==='function'){
+  R().then(function(r){ r==='granted'?grab():toast(t('cmpDenied')); })
+     .catch(function(){ toast(t('sdRecNo')); });
+ } else grab();
+}
+
+/* ---------- guidance ---------- */
+function gTicks(){
+ var g=$('gTicks'); if(g.childNodes.length) return;
+ var h='';
+ for(var d=0;d<360;d+=30){
+  var r=d*Math.PI/180, c=Math.cos(r), s2=Math.sin(r);
+  h+='<line x1="'+(110+c*84).toFixed(1)+'" y1="'+(110+s2*84).toFixed(1)
+    +'" x2="'+(110+c*(d%90?90:92)).toFixed(1)+'" y2="'+(110+s2*(d%90?90:92)).toFixed(1)+'"/>';
+ }
+ g.innerHTML=h;
+}
+function openGuide(i){
+ var s=sp(i), want=spBear(s);
+ if(want===null) return;
+ GUIDE.on=true; GUIDE.i=i; GUIDE.hit=false; GUIDE.me=null; GUIDE.acc=null;
+ gTicks();
+ $('gName').textContent=spName(s);
+ $('gArea').textContent=spArea(s);
+ setTx('gDistL',t('gDistL')); setTx('gTurnL',t('gTurnL'));
+ $('gDist').textContent='—'; $('gTurn').textContent='—';
+ $('gSay').textContent=''; $('gAcc').textContent='';
+ $('guide').classList.add('on'); $('guide').setAttribute('aria-hidden','false');
+ closeSheet();
+ if(!CMP.on) compass();                     /* reuse the compass, permission and all */
+ if(navigator.geolocation){
+  GUIDE.watch=navigator.geolocation.watchPosition(function(p){
+   GUIDE.me=[p.coords.longitude,p.coords.latitude];
+   GUIDE.acc=p.coords.accuracy; paintGuide();
+  },function(){ GUIDE.me=null; GUIDE.acc=null; paintGuide(); },
+  {enableHighAccuracy:true,maximumAge:1000,timeout:12000});
+ }
+ paintGuide();
+}
+function closeGuide(){
+ GUIDE.on=false;
+ if(GUIDE.watch!==null&&navigator.geolocation){ navigator.geolocation.clearWatch(GUIDE.watch); GUIDE.watch=null; }
+ $('guide').classList.remove('on','hit'); $('guide').setAttribute('aria-hidden','true');
+}
+$('gClose').addEventListener('click',closeGuide);
+
+function paintGuide(){
+ if(!GUIDE.on||GUIDE.i<0) return;
+ var s=sp(GUIDE.i), want=spBear(s), at=spBearAt(s);
+ var head=(CMP.on&&CMP.smooth!==null)?CMP.smooth:null;
+ var dist=GUIDE.me?metres(GUIDE.me,at):null;
+ var acc=GUIDE.acc;
+ /* Inside the device's own error there is no honest distance left to give. */
+ var vague=(dist!==null&&acc!==null&&dist<=acc);
+ /* A bigger GPS error must make us LESS sure, never more. Without an accuracy
+    good enough to judge arrival we do not claim the user is standing on the
+    spot; we still give the facing, which the compass knows on its own. */
+ var sure=(acc!==null&&acc<=25);
+ var near=(dist!==null&&sure&&dist<=Math.max(6,acc));
+
+ $('gDist').textContent = dist===null ? '—'
+   : (vague ? '— ' : (dist<1000?Math.round(dist)+'m':(dist/1000).toFixed(1)+'km'));
+
+ var turn=(head===null||want===null)?null:signedTurn(head,want);
+ $('gTurn').textContent = (head===null)?'—':compass16(head)+' ・ '+Math.round(head)+'°';
+
+ var big,unit,arrow=0,say='',prog=0,trust=true;
+ if(head!==null&&(near||dist===null||(!sure&&dist!==null&&dist<=120))){
+  /* No position at all is not arrival. We can still say which way to face,
+     but we must not claim the user is standing on the spot. */
+  trust=near;
+  /* standing close enough: the job is now the direction */
+  big=Math.abs(Math.round(turn)); unit='°';
+  arrow=turn;
+  prog=1-Math.min(1,Math.abs(turn)/180);
+  if(Math.abs(turn)<=8){ say=trust?t('gAligned'):t('gFacing'); GUIDE.hit=trust; }
+  else { say=(turn>0?t('gTurnR'):t('gTurnL2')); GUIDE.hit=false; }
+ }else if(dist!==null){
+  /* still walking: point the arrow at the standing position */
+  big=dist<1000?Math.round(dist):(dist/1000).toFixed(1); unit=dist<1000?'m':'km';
+  var toSpot=bearTo(GUIDE.me,at);
+  arrow=(head===null)?0:signedTurn(head,toSpot);
+  prog=Math.max(0,1-Math.min(1,dist/300));
+  say=t('gWalk'); GUIDE.hit=false;
+ }else{
+  big='—'; unit=''; say=t('gNoGps'); GUIDE.hit=false;
+ }
+ $('gBig').textContent=big; $('gBigU').textContent=unit;
+ $('gArrow').style.transform='rotate('+arrow.toFixed(1)+'deg)';
+ $('gProg').style.strokeDashoffset=String(603*(1-prog));
+ $('gSay').textContent=say;
+ $('guide').classList.toggle('hit',GUIDE.hit);
+
+ /* say plainly what the phone does and does not know */
+ var notes=[];
+ if(head===null) notes.push(t('gNoCmp'));
+ if(dist===null&&GUIDE.watch!==null) notes.push(t('gNoGps'));
+ if(acc!==null) notes.push(t('gAccFmt').replace('{a}',String(Math.round(acc))));
+ /* Only warn when we are NOT confident. Saying "you are here, shoot" and
+    "GPS is too rough" at the same time tells the user nothing. */
+ if((dist!==null && !sure) || (vague && !near)) notes.push(t('gRough'));
+ if(CMP.rough) notes.push(t('cmpRough'));
+ $('gAcc').textContent=notes.join(' / ');
+}
+
 /* Rotating the map BY HAND drops the compass: a lit button that no longer
    steers the map is a lie. Our own setBearing also raises rotatestart, so the
    two must be told apart — only a real gesture carries originalEvent. Without
