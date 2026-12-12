@@ -17,7 +17,7 @@
   --inv-bg:#F4F5F7; --inv-tx:#0A0C11; --ring:rgba(255,255,255,.96);
   --pinbd:#0B0D13; --map-bg:#0A0C11; --bld:#1B2029;
   --anime:#C9A7FF; --view:#7FD4FF; --wall:#FF9DB8; --retro:#FFB25E; --night:#7FA8FF; --nature:#8FD67F;
-  --gold:#FFD489; --rise:#FF5E7A; --new:#5BE8B5; --new-tx:#5BE8B5;
+  --gold:#FFD489; --rise:#FF5E7A; --new:#5BE8B5; --new-tx:#5BE8B5; --rise-tx:#FF8FA8; --retro-tx:#FFC489; --care-tx:#9298A8;
 }
 body[data-theme="light"]{
   --bg:#FFFFFF; --panel:#FAFAF8; --panel2:#F3F3F0; --line:rgba(0,0,0,.10);
@@ -26,7 +26,7 @@ body[data-theme="light"]{
   --inv-bg:#0B0C0F; --inv-tx:#FFFFFF; --ring:#FFFFFF;
   --pinbd:#FFFFFF; --map-bg:#EFEFEA; --bld:#DCDCD4;
   --anime:#9B6BF0; --view:#2FA8E0; --wall:#FF6E96; --retro:#F08B2A; --night:#4A7DF0; --nature:#5CB049;
-  --gold:#C99327; --rise:#E53757; --new:#12A87A; --new-tx:#0A6B4D;
+  --gold:#C99327; --rise:#E53757; --new:#12A87A; --new-tx:#0A6B4D; --rise-tx:#C31F3E; --retro-tx:#8A4A05; --care-tx:#4E5560;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* overscroll-behavior:none stops the whole page bouncing when the map or a list hits its end */
@@ -287,9 +287,29 @@ body[data-theme="light"] .themebtn .i-moon{display:none}
 .tg i{width:8px;height:8px;border-radius:50%;display:block}
 .tg.warn{background:rgba(255,94,122,.12);border-color:rgba(255,94,122,.35);color:#FF8FA8}
 .tg.ok{background:rgba(18,168,122,.12);border-color:rgba(18,168,122,.35);color:var(--new)}
-.caution{margin-top:14px;background:rgba(255,94,122,.08);border:1px solid rgba(255,94,122,.28);
-  border-radius:14px;padding:12px 13px;font-size:12px;line-height:1.6;color:var(--tx)}
-.caution b{display:block;font-size:11px;color:#FF8FA8;letter-spacing:.06em;margin-bottom:5px}
+.caution{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.cg{border-radius:14px;padding:11px 13px;font-size:12px;line-height:1.55;color:var(--tx);
+  border:1px solid var(--line);background:var(--panel2);border-left-width:3px;border-radius:0 14px 14px 0}
+.cg b{display:block;font-size:11px;letter-spacing:.06em;margin-bottom:6px;font-weight:700}
+.cg p{margin:0;padding:3px 0}
+.cg p+p{border-top:1px solid var(--line);margin-top:3px;padding-top:6px}
+.cg i{display:block;font-style:normal;font-weight:650;font-size:12px;margin-bottom:1px}
+.cg.danger{background:rgba(255,94,122,.10);border-color:rgba(255,94,122,.30);border-left-color:var(--rise)}
+.cg.danger b{color:var(--rise-tx)}
+.cg.rule{background:rgba(255,178,94,.09);border-color:rgba(255,178,94,.28);border-left-color:var(--retro)}
+.cg.rule b{color:var(--retro-tx)}
+.cg.care{border-left-color:var(--tx3)}
+.cg.care b{color:var(--care-tx)}
+.cg.area{background:rgba(91,232,181,.09);border-color:rgba(91,232,181,.26);border-left-color:var(--new)}
+.cg.area b{color:var(--new-tx)}
+/* the guide screen's own warning line */
+.g-warn{display:none;width:100%;margin-top:14px;border-radius:0 12px 12px 0;padding:10px 12px;
+  font-size:12px;line-height:1.5;border:1px solid rgba(255,94,122,.30);border-left:3px solid var(--rise);
+  background:rgba(255,94,122,.10)}
+.g-warn.on{display:block}
+.g-warn b{display:block;font-size:11px;letter-spacing:.06em;color:var(--rise-tx);margin-bottom:3px;font-weight:700}
+.g-warn.rule{border-color:rgba(255,178,94,.28);border-left-color:var(--retro);background:rgba(255,178,94,.09)}
+.g-warn.rule b{color:var(--retro-tx)}
 .hmbar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:8px}
 .hmbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4D8DFF,#B99BFF,#FF9DB8);transition:width .5s}
 .hmrow{display:flex;align-items:baseline;gap:8px}
@@ -680,6 +700,7 @@ body.nomap .themebtn{display:none}
     <div class="g-mid"><strong id="gBig">—</strong><em id="gBigU"></em></div>
   </div>
   <div class="g-say" id="gSay"></div>
+  <div class="g-warn" id="gWarn"><b id="gWarnT"></b><span id="gWarnB"></span></div>
   <div class="g-rows">
     <div><em id="gDistL">立ち位置まで</em><strong id="gDist">—</strong></div>
     <div><em id="gTurnL">向き</em><strong id="gTurn">—</strong></div>
@@ -929,10 +950,7 @@ body.nomap .themebtn{display:none}
     <p class="sub" id="spotSub"></p>
     <div class="tagrow" id="spotTags"></div>
 
-    <div class="caution" id="spotCaution" style="display:none">
-      <b id="cautionT">撮影の注意</b>
-      <span id="cautionB"></span>
-    </div>
+    <div class="caution" id="spotCaution" style="display:none"></div>
 
     <p class="label" id="lblShot">この構図</p>
     <div class="shotdir" id="shotDir">
@@ -1109,6 +1127,18 @@ var T={
   worksNote:'作品名はサンプルです。公式タイアップの前は、作品名の事実記述と利用者が撮った実景の写真だけを出します。',
   flag_rail:'線路・踏切のそば',flag_road:'車道のそば',flag_priv:'私有地・住宅が近い',
   flag_night:'夜間は暗い',flag_perm:'撮影許可が必要',flag_crowd:'混雑・三脚不可',
+  flag_resi:'住宅街',flag_noph:'撮影禁止の区画あり',flag_area:'指定の撮影場所あり',
+  do_rail:'線路内と遮断機の中には入らない。歩道から撮る',
+  do_road:'車道に出ない。歩道から撮る',
+  do_priv:'敷地に入らない。建物と窓は大きく写さない',
+  do_perm:'先に施設へ許可を取る',
+  do_night:'暗い。足元と周囲に気をつける',
+  do_crowd:'立ち止まらない。三脚は使わない',
+  do_resi:'声と足音を落とす。夜は特に',
+  do_noph:'表示に従う。禁止の区画では撮らない',
+  do_area:'指定の場所から撮る',
+  sev_danger:'危険',sev_rule:'禁止・許可',sev_care:'配慮',sev_area:'撮影できる場所',
+  cautionGuide:'この場所の注意',
   dateA:'午後から夕方の定番',dateB:'夜に強いコース',dateC:'午前の静かなコース',
   dateAp:'壁・街歩き・夕景',dateBp:'夜景・ネオン・横丁',dateCp:'自然・レトロ・人が少ない',
   order:'回る順',optim:'近い順に並べ替えました',
@@ -1209,6 +1239,18 @@ var T={
   worksNote:'Work titles here are samples. Before an official tie-up we publish only factual place references and photos shot by users.',
   flag_rail:'Near rails or a crossing',flag_road:'Near traffic',flag_priv:'Private land nearby',
   flag_night:'Dark at night',flag_perm:'Permission needed',flag_crowd:'Crowded / no tripod',
+  flag_resi:'People live here',flag_noph:'Photography banned in places',flag_area:'Designated spot',
+  do_rail:'Never step onto the track or inside the barriers. Shoot from the pavement.',
+  do_road:'Stay off the road. Shoot from the pavement.',
+  do_priv:'Do not enter. Keep buildings and windows out of the frame.',
+  do_perm:'Ask the site for permission first.',
+  do_night:'Dark here. Watch your footing and your surroundings.',
+  do_crowd:'Keep moving. No tripods.',
+  do_resi:'Keep your voice and footsteps down, especially at night.',
+  do_noph:'Follow the signs. Do not shoot where it is banned.',
+  do_area:'Shoot from the designated spot.',
+  sev_danger:'Danger',sev_rule:'Rules',sev_care:'Be considerate',sev_area:'Where to shoot',
+  cautionGuide:'Before you go',
   dateA:'Afternoon into golden hour',dateB:'Strong at night',dateC:'Quiet morning',
   dateAp:'Walls, streets, sunset',dateBp:'Night views, neon, alleys',dateCp:'Nature, old town, few people',
   order:'Order',optim:'Reordered by distance',
@@ -1300,6 +1342,18 @@ var T={
   worksNote:'작품명은 샘플입니다. 공식 제휴 전에는 사실 기재와 이용자 사진만 게시합니다.',
   flag_rail:'선로・건널목 근처',flag_road:'차도 근처',flag_priv:'사유지・주택 근처',
   flag_night:'야간에 어두움',flag_perm:'촬영 허가 필요',flag_crowd:'혼잡・삼각대 금지',
+  flag_resi:'주택가',flag_noph:'촬영 금지 구역 있음',flag_area:'지정 촬영 장소 있음',
+  do_rail:'선로와 차단기 안으로 절대 들어가지 않는다. 인도에서 촬영.',
+  do_road:'차도로 나가지 않는다. 인도에서 촬영.',
+  do_priv:'부지에 들어가지 않는다. 건물과 창문을 크게 찍지 않는다.',
+  do_perm:'먼저 시설에 허가를 받는다.',
+  do_night:'어둡다. 발밑과 주변을 조심한다.',
+  do_crowd:'멈춰 서지 않는다. 삼각대 금지.',
+  do_resi:'목소리와 발소리를 낮춘다. 특히 밤에.',
+  do_noph:'표시를 따른다. 금지 구역에서는 찍지 않는다.',
+  do_area:'지정된 장소에서 찍는다.',
+  sev_danger:'위험',sev_rule:'금지・허가',sev_care:'배려',sev_area:'촬영 가능 장소',
+  cautionGuide:'이곳의 주의사항',
   dateA:'오후에서 노을까지',dateB:'밤에 강한 코스',dateC:'조용한 오전 코스',
   dateAp:'벽・거리・노을',dateBp:'야경・네온・골목',dateCp:'자연・레트로・한적',
   order:'도는 순서',optim:'가까운 순으로 정렬했습니다',posted:'내 게시물'},
@@ -1389,12 +1443,36 @@ var T={
   worksNote:'作品名称为示例。官方合作前只刊载事实性地点说明与用户拍摄的实景照片。',
   flag_rail:'靠近铁道・道口',flag_road:'靠近车道',flag_priv:'附近有私有土地・住宅',
   flag_night:'夜间较暗',flag_perm:'需要拍摄许可',flag_crowd:'拥挤・禁用三脚架',
+  flag_resi:'住宅区',flag_noph:'有禁止拍摄的区域',flag_area:'设有指定拍摄位',
+  do_rail:'绝不进入轨道和道闸内侧。请在人行道上拍摄。',
+  do_road:'不要走上车道。请在人行道上拍摄。',
+  do_priv:'不要进入私人用地。不要把建筑和窗户拍得很大。',
+  do_perm:'请先向场所申请许可。',
+  do_night:'光线很暗。注意脚下和周围。',
+  do_crowd:'不要停留。禁用三脚架。',
+  do_resi:'请压低说话和脚步声，夜间尤其注意。',
+  do_noph:'请遵守标识。禁止区域内不要拍摄。',
+  do_area:'请在指定位置拍摄。',
+  sev_danger:'危险',sev_rule:'禁止・许可',sev_care:'请注意',sev_area:'可拍摄的位置',
+  cautionGuide:'前往前请确认',
   dateA:'下午到黄昏',dateB:'夜间路线',dateC:'安静的上午',
   dateAp:'墙面・街道・夕景',dateBp:'夜景・霓虹・小巷',dateCp:'自然・复古・人少',
   order:'顺序',optim:'已按距离排序',posted:'我的投稿'}
 };
 /* zh-Hant inherits zh and overrides the labels that differ */
 T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
+ o.flag_resi='住宅區';o.flag_noph='有禁止拍攝的區域';o.flag_area='設有指定拍攝位';
+ o.do_rail='絕不進入軌道和柵欄內側。請在人行道上拍攝。';
+ o.do_road='不要走上車道。請在人行道上拍攝。';
+ o.do_priv='不要進入私人用地。不要把建築和窗戶拍得很大。';
+ o.do_perm='請先向場所申請許可。';
+ o.do_night='光線很暗。注意腳下和周圍。';
+ o.do_crowd='不要停留。禁用三腳架。';
+ o.do_resi='請壓低說話和腳步聲，夜間尤其注意。';
+ o.do_noph='請遵守標示。禁止區域內不要拍攝。';
+ o.do_area='請在指定位置拍攝。';
+ o.sev_danger='危險';o.sev_rule='禁止・許可';o.sev_care='請注意';o.sev_area='可拍攝的位置';
+ o.cautionGuide='前往前請確認';
  o.search='地點・作品・心情';o.m_coord='穿搭';o.m_view='絕景';o.m_anime='動漫';
  o.tb1='地圖';o.tb2='依顏色';o.tb3='收藏';o.tb4='我的';
  o.iroH1='為今天的衣服<br>找合適的風景。';
@@ -1467,7 +1545,12 @@ var SEAICON={
  su:'<circle cx="12" cy="12" r="4.4" fill="#8FD67F"/>',
  wi:'<path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9" stroke="#9FC0FF" stroke-width="2.1" fill="none" stroke-linecap="round"/>'
 };
-var FLAGS=['rail','road','priv','night','perm','crowd'];
+var FLAGS=['rail','road','priv','night','perm','crowd','resi','noph','area'];
+/* How bad is it? A level crossing can kill you; a crowd is an inconvenience.
+   Painting both the same pink teaches people to skip the box. */
+var SEV={rail:'danger',road:'danger',priv:'rule',perm:'rule',noph:'rule',
+         night:'care',crowd:'care',resi:'care',area:'area'};
+var SEVORDER=['danger','rule','care','area'];
 var TIMEK=['dawn','morning','noon','afternoon','evening','night'];
 
 /* ===================== PALETTE BANK ===================== */
@@ -1511,21 +1594,21 @@ var WORKS=[
 ================================================================= */
 var SPOT=[
 /* --- 渋谷・原宿 --- */
-{n:'渋谷スカイ',en:'Shibuya Sky',ko:'시부야 스카이',zh:'涩谷天空展望台',zt:'澀谷天空展望台',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'view',h:10,ll:[139.7016,35.6580],p:'sunset',se:'a',bt:'evening',cr:2,s:'日没20分前がいい',sen:'20 minutes before sunset',w:['w6'],dg:['crowd'],bg:265,sd:4},
-{n:'キャットストリート',en:'Cat Street',ko:'캣 스트리트',zh:'猫街',zt:'貓街',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:9,ll:[139.7070,35.6680],p:'pinkwall',se:'a',bt:'afternoon',cr:2,s:'壁の色が季節で変わる',sen:'The wall colour changes with the season',bg:200,sd:9},
+{n:'渋谷スカイ',en:'Shibuya Sky',ko:'시부야 스카이',zh:'涩谷天空展望台',zt:'澀谷天空展望台',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'view',h:10,ll:[139.7016,35.6580],p:'sunset',se:'a',bt:'evening',cr:2,s:'日没20分前がいい',sen:'20 minutes before sunset',w:['w6'],dg:['crowd','area'],bg:265,sd:4},
+{n:'キャットストリート',en:'Cat Street',ko:'캣 스트리트',zh:'猫街',zt:'貓街',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:9,ll:[139.7070,35.6680],p:'pinkwall',se:'a',bt:'afternoon',cr:2,s:'壁の色が季節で変わる',sen:'The wall colour changes with the season',bg:200,dg:['resi'],sd:9},
 {n:'宮下公園 ルーフトップ',en:'Miyashita Park Rooftop',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'view',h:8,ll:[139.7030,35.6615],p:'glass',se:'a',bt:'evening',cr:1,s:'芝と高架が同時に入る',sen:'Lawn and railway in one frame',bg:285,sd:16},
-{n:'渋谷 のんべい横丁',en:'Nonbei Yokocho',ko:'논베이 요코초',zh:'饮兵卫横丁',zt:'飲兵衛橫丁',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'retro',h:8,ll:[139.7020,35.6594],p:'amber',se:'a',bt:'night',cr:1,s:'提灯の色が濃く出る',sen:'Lantern colour reads strong',dg:['priv','night'],bg:345,sd:22},
-{n:'竹下通り',en:'Takeshita Street',ko:'다케시타 거리',zh:'竹下通',zt:'竹下通',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:8,ll:[139.7066,35.6712],p:'neon',se:'a',bt:'noon',cr:2,s:'看板の色が密集する',sen:'A dense wall of signage',dg:['crowd'],bg:95,sd:3},
-{n:'明治神宮 参道',en:'Meiji Jingu Approach',ko:'메이지 신궁 참배길',zh:'明治神宫参道',zt:'明治神宮參道',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'retro',h:9,ll:[139.6993,35.6764],p:'moss',se:'a',bt:'morning',cr:1,s:'朝の斜光が砂利に落ちる',sen:'Morning light across the gravel',w:['w5'],dg:['perm'],bg:20,sd:11},
+{n:'渋谷 のんべい横丁',en:'Nonbei Yokocho',ko:'논베이 요코초',zh:'饮兵卫横丁',zt:'飲兵衛橫丁',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'retro',h:8,ll:[139.7020,35.6594],p:'amber',se:'a',bt:'night',cr:1,s:'提灯の色が濃く出る',sen:'Lantern colour reads strong',dg:['priv','night','resi'],bg:345,sd:22},
+{n:'竹下通り',en:'Takeshita Street',ko:'다케시타 거리',zh:'竹下通',zt:'竹下通',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:8,ll:[139.7066,35.6712],p:'neon',se:'a',bt:'noon',cr:2,s:'看板の色が密集する',sen:'A dense wall of signage',dg:['crowd','resi'],bg:95,sd:3},
+{n:'明治神宮 参道',en:'Meiji Jingu Approach',ko:'메이지 신궁 참배길',zh:'明治神宫参道',zt:'明治神宮參道',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'retro',h:9,ll:[139.6993,35.6764],p:'moss',se:'a',bt:'morning',cr:1,s:'朝の斜光が砂利に落ちる',sen:'Morning light across the gravel',w:['w5'],dg:['perm','noph'],bg:20,sd:11},
 {n:'原宿 ミラー壁',en:'Harajuku Mirror Wall',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'原宿',ae:'Harajuku',c:'wall',h:7,ll:[139.7055,35.6695],p:'glass',se:'a',bt:'afternoon',cr:1,s:'自分と空が同時に写る',sen:'You and the sky in one shot',nw:1,bg:75,sd:1},
-{n:'渋谷スクランブル交差点',en:'Shibuya Crossing',ko:'시부야 스크램블 교차로',zh:'涩谷十字路口',zt:'澀谷十字路口',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'night',h:10,ll:[139.7005,35.6595],p:'neon',se:'a',bt:'night',cr:2,s:'雨の夜が一番いい',sen:'Best on a wet night',w:['w6'],dg:['road','crowd'],bg:230,sd:2},
+{n:'渋谷スクランブル交差点',en:'Shibuya Crossing',ko:'시부야 스크램블 교차로',zh:'涩谷十字路口',zt:'澀谷十字路口',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'渋谷',ae:'Shibuya',c:'night',h:10,ll:[139.7005,35.6595],p:'neon',se:'a',bt:'night',cr:2,s:'雨の夜が一番いい',sen:'Best on a wet night',w:['w6'],dg:['road','crowd','area'],bg:230,sd:2},
 {n:'代々木公園 けやき並木',en:'Yoyogi Keyaki Avenue',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'代々木',ae:'Yoyogi',c:'nature',h:8,ll:[139.6945,35.6700],p:'autumn',se:'au',bt:'afternoon',cr:1,s:'11月下旬が色のピーク',sen:'Peak colour in late November',bg:160,sd:34},
 {n:'代々木公園 冬の灯り',en:'Yoyogi Winter Lights',ar:'渋谷・原宿',are:'Shibuya / Harajuku',a:'代々木',ae:'Yoyogi',c:'night',h:7,ll:[139.6950,35.6720],p:'indigo',se:'wi',bt:'night',cr:2,s:'12月だけ青くなる',sen:'Turns blue in December only',sd:7},
 
 /* --- 中目黒・代官山・恵比寿 --- */
-{n:'目黒川の桜',en:'Meguro River Cherry Blossoms',ko:'메구로가와 벚꽃',zh:'目黑川樱花',zt:'目黑川櫻花',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'nature',h:10,ll:[139.6964,35.6447],p:'sakura',se:'sp',bt:'evening',cr:2,s:'3月下旬が見頃',sen:'Peak in late March',w:['w5'],dg:['crowd'],bg:310,sd:1},
-{n:'中目黒高架下',en:'Nakameguro Under the Tracks',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'wall',h:8,ll:[139.6996,35.6438],p:'lavend',se:'a',bt:'night',cr:1,s:'レトロな色が出る',sen:'A retro cast under the lights',dg:['rail'],bg:130,sd:13},
-{n:'代官山 蔦屋書店',en:'Daikanyama T-Site',ko:'다이칸야마 츠타야',zh:'代官山茑屋书店',zt:'代官山蔦屋書店',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'代官山',ae:'Daikanyama',c:'nature',h:7,ll:[139.6972,35.6490],p:'moss',se:'a',bt:'morning',cr:0,s:'午前の光がきれい',sen:'Lovely in the morning',dg:['perm'],bg:240,sd:28},
+{n:'目黒川の桜',en:'Meguro River Cherry Blossoms',ko:'메구로가와 벚꽃',zh:'目黑川樱花',zt:'目黑川櫻花',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'nature',h:10,ll:[139.6964,35.6447],p:'sakura',se:'sp',bt:'evening',cr:2,s:'3月下旬が見頃',sen:'Peak in late March',w:['w5'],dg:['crowd','area'],bg:310,sd:1},
+{n:'中目黒高架下',en:'Nakameguro Under the Tracks',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'wall',h:8,ll:[139.6996,35.6438],p:'lavend',se:'a',bt:'night',cr:1,s:'レトロな色が出る',sen:'A retro cast under the lights',dg:['rail','resi'],bg:130,sd:13},
+{n:'代官山 蔦屋書店',en:'Daikanyama T-Site',ko:'다이칸야마 츠타야',zh:'代官山茑屋书店',zt:'代官山蔦屋書店',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'代官山',ae:'Daikanyama',c:'nature',h:7,ll:[139.6972,35.6490],p:'moss',se:'a',bt:'morning',cr:0,s:'午前の光がきれい',sen:'Lovely in the morning',dg:['perm','noph'],bg:240,sd:28},
 {n:'恵比寿ガーデンプレイス',en:'Yebisu Garden Place',ko:'에비스 가든플레이스',zh:'惠比寿花园广场',zt:'惠比壽花園廣場',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'恵比寿',ae:'Ebisu',c:'night',h:7,ll:[139.7133,35.6424],p:'bluehr',se:'wi',bt:'night',cr:1,s:'青い時間が狙い目',sen:'Aim for the blue hour',sd:6},
 {n:'代官山 アドレス壁',en:'Daikanyama Address Wall',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'代官山',ae:'Daikanyama',c:'wall',h:6,ll:[139.7030,35.6485],p:'cream',se:'a',bt:'afternoon',cr:0,s:'白い壁に影が伸びる',sen:'Long shadows on a white wall',nw:1,sd:2},
 {n:'中目黒 青葉台の坂',en:'Aobadai Slope',ar:'中目黒・代官山',are:'Nakameguro / Daikanyama',a:'中目黒',ae:'Nakameguro',c:'view',h:6,ll:[139.6935,35.6480],p:'beige',se:'a',bt:'evening',cr:0,s:'坂の上から街が抜ける',sen:'The city opens up from the top',dg:['priv','road'],sd:41},
@@ -2690,6 +2773,37 @@ function renderPending(){
 /* =========================================================================
    SHEET
    ========================================================================= */
+/* Build the caution block: one group per severity, each flag on its own line
+   with the instruction, so the serious ones cannot hide among the mild ones. */
+function cautionHTML(dg){
+ if(!dg||!dg.length) return '';
+ var by={},k;
+ for(k=0;k<dg.length;k++){
+  var f=dg[k], lv=SEV[f]||'care';
+  (by[lv]=by[lv]||[]).push(f);
+ }
+ var out='';
+ for(k=0;k<SEVORDER.length;k++){
+  var lv=SEVORDER[k], list=by[lv];
+  if(!list||!list.length) continue;
+  out+='<div class="cg '+lv+'"><b>'+esc(t('sev_'+lv))+'</b>';
+  for(var j=0;j<list.length;j++){
+   out+='<p><i>'+esc(t('flag_'+list[j]))+'</i>'+esc(t('do_'+list[j]))+'</p>';
+  }
+  out+='</div>';
+ }
+ return out;
+}
+/* The one line that must reach someone we are actively walking to the spot. */
+function worstCaution(dg){
+ if(!dg||!dg.length) return null;
+ for(var k=0;k<SEVORDER.length;k++){
+  if(SEVORDER[k]==='care'||SEVORDER[k]==='area') break;
+  for(var j=0;j<dg.length;j++) if((SEV[dg[j]]||'care')===SEVORDER[k])
+   return {lv:SEVORDER[k],f:dg[j],say:t('do_'+dg[j])};
+ }
+ return null;
+}
 function openSheet(i){
  var s=sp(i); cur=i;
  $('hero').style.background=sg(s);
@@ -2715,11 +2829,10 @@ function openSheet(i){
  if(s.src==='me') tags.push('<span class="tg ok">'+t('posted')+'</span>');
  $('spotTags').innerHTML=tags.join('')+((s.w||[]).length?'<p class="locked" style="width:100%">'+esc(t('worksNote'))+'</p>':'');
 
- /* caution */
- if((s.dg||[]).length){
-  $('spotCaution').style.display='';
-  $('cautionB').textContent=s.dg.map(function(f){return t('flag_'+f)}).join(' ・ ');
- }else $('spotCaution').style.display='none';
+ /* caution — grouped by how bad it is, and each line says what to DO.
+    "線路・踏切のそば" tells nobody anything; "遮断機の中に入らない" does. */
+ $('spotCaution').innerHTML=cautionHTML(s.dg);
+ $('spotCaution').style.display=(s.dg||[]).length?'':'none';
 
  /* shot direction */
  if(typeof renderShotDir==='function') renderShotDir(s);
@@ -3639,6 +3752,15 @@ function openGuide(i){
  setTx('gDistL',t('gDistL')); setTx('gTurnL',t('gTurnL'));
  $('gDist').textContent='—'; $('gTurn').textContent='—';
  $('gSay').textContent=''; $('gAcc').textContent='';
+ /* We are about to walk this person to the spot, so the serious caution has to
+    reach them here, not only on a sheet they already closed. */
+ var w=(typeof worstCaution==='function')?worstCaution(s.dg):null;
+ var wn=$('gWarn');
+ if(w){
+  wn.className='g-warn on'+(w.lv==='rule'?' rule':'');
+  $('gWarnT').textContent=t('sev_'+w.lv)+' ・ '+t('flag_'+w.f);
+  $('gWarnB').textContent=w.say;
+ }else wn.className='g-warn';
  $('guide').classList.add('on'); $('guide').setAttribute('aria-hidden','false');
  closeSheet();
  if(!CMP.on) compass();                     /* reuse the compass, permission and all */
@@ -3714,6 +3836,8 @@ function paintGuide(){
     "GPS is too rough" at the same time tells the user nothing. */
  if((dist!==null && !sure) || (vague && !near)) notes.push(t('gRough'));
  if(CMP.rough) notes.push(t('cmpRough'));
+ /* never repeat under the screen what the big line already said */
+ notes=notes.filter(function(x,k){return x && x!==say && notes.indexOf(x)===k});
  $('gAcc').textContent=notes.join(' / ');
 }
 
