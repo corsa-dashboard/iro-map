@@ -857,9 +857,9 @@ body.nomap .themebtn{display:none}
       <div class="safe-t"></div>
       <h1 class="h1" id="myH1">マイページ</h1>
       <div class="prof">
-        <div class="av"><b id="avInit">Y</b></div>
+        <div class="av"><b id="avInit">G</b></div>
         <div>
-          <h3 id="myName">ゲスト</h3>
+          <h3 id="myName">Guest</h3>
           <p id="myPts">貢献ポイント 0 ・ 投稿 0件</p>
         </div>
       </div>
@@ -876,12 +876,10 @@ body.nomap .themebtn{display:none}
       <p class="label" id="lblLang">言語 / Language</p>
       <div class="langgrid" id="langGrid"></div>
 
+      <p class="label" id="lblTheme">画面</p>
+      <div class="langgrid" id="themeGrid"></div>
+
       <p class="label" id="lblSet">表示の設定</p>
-      <div class="setrow">
-        <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>
-        <div><h4 id="swThemeT">暗い画面にする</h4><p id="swThemeP">夜の撮影でまぶしくないように</p></div>
-        <div class="sw" id="swTheme"><i></i></div>
-      </div>
       <div class="setrow">
         <svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 3-4 6 6z"/><circle cx="17" cy="6" r="2.2"/></svg>
         <div><h4 id="swPhotoT">寄ると写真ピンに変える</h4><p id="swPhotoP">ズーム16以上で、ピンの中が写真になります</p></div>
@@ -1105,7 +1103,7 @@ var T={
   swPhotoT:'寄ると写真ピンに変える',swPhotoP:'ズーム16以上で、ピンの中が写真になります',
   swPopT:'人気指標を解禁する',swPopP:'いまは封印中。データが溜まった状態を模擬します（実データではありません）',
   swSeaT:'季節のバッジを出す',swSeaP:'今の月に見頃のスポットに印を付けます',
-  swThemeT:'暗い画面にする',swThemeP:'夜の撮影でまぶしくないように',
+  lblTheme:'画面',thLight:'ライトモード',thDark:'ダークモード',swThemeT:'暗い画面にする',swThemeP:'夜の撮影でまぶしくないように',
   camHintC:'服全体が入るように撮ってください',camHintP:'撮りたい景色を画面いっぱいに',
   camAlt:'写真から選ぶ',camFlip:'カメラ切替',
   camNo:'カメラを使えませんでした。写真から選んでください。',
@@ -1236,7 +1234,7 @@ var T={
   swPhotoT:'Photo pins when zoomed in',swPhotoP:'From zoom 16, the pin shows the photo',
   swPopT:'Unlock popularity',swPopP:'Sealed for now. This simulates a state with enough data (not real figures)',
   swSeaT:'Seasonal badges',swSeaP:'Marks spots at their best this month',
-  swThemeT:'Dark screen',swThemeP:'Easier on the eyes when shooting at night',
+  lblTheme:'Appearance',thLight:'Light',thDark:'Dark',swThemeT:'Dark screen',swThemeP:'Easier on the eyes when shooting at night',
   camHintC:'Fit your whole outfit in frame',camHintP:'Fill the frame with the view',
   camAlt:'From photos',camFlip:'Flip',
   camNo:'Could not use the camera. Pick a photo instead.',
@@ -1367,7 +1365,7 @@ var T={
   swPhotoT:'확대하면 사진 핀',swPhotoP:'줌 16 이상에서 핀 안이 사진이 됩니다',
   swPopT:'인기 지표 해제',swPopP:'지금은 봉인 중. 데이터가 쌓인 상태를 모의합니다（실제 수치 아님）',
   swSeaT:'계절 배지 표시',swSeaP:'이번 달이 제철인 스폿에 표시',
-  swThemeT:'어두운 화면',swThemeP:'야간 촬영 시 눈부시지 않게',
+  lblTheme:'화면',thLight:'라이트 모드',thDark:'다크 모드',swThemeT:'어두운 화면',swThemeP:'야간 촬영 시 눈부시지 않게',
   camHintC:'옷 전체가 들어가도록 찍어 주세요',camHintP:'담고 싶은 풍경을 화면에 가득',
   camAlt:'사진에서 선택',camFlip:'카메라 전환',
   camNo:'카메라를 사용할 수 없습니다. 사진에서 선택해 주세요.',
@@ -1489,7 +1487,7 @@ var T={
   swPhotoT:'放大后变照片图钉',swPhotoP:'缩放16以上，图钉内变成照片',
   swPopT:'解锁人气指标',swPopP:'目前封存。模拟数据充足后的状态（非真实数字）',
   swSeaT:'显示季节徽章',swSeaP:'标记本月正当季的地点',
-  swThemeT:'深色界面',swThemeP:'夜间拍摄不刺眼',
+  lblTheme:'界面',thLight:'浅色模式',thDark:'深色模式',swThemeT:'深色界面',swThemeP:'夜间拍摄不刺眼',
   camHintC:'请让整套穿搭都进入画面',camHintP:'让想拍的景色填满画面',
   camAlt:'从照片选择',camFlip:'切换摄像头',
   camNo:'无法使用摄像头。请从照片中选择。',
@@ -1605,6 +1603,7 @@ T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
  o.ageU18='17歲以下';o.age18='18~24';o.age25='25~34';o.age35='35~44';o.age45='45~54';o.age55='55歲以上';
  o.profGo='開始';o.profSkip='不回答，直接開始';
  o.profLocal='目前只儲存在本機。沒有傳送到任何地方。';
+ o.lblTheme='介面';o.thLight='淺色模式';o.thDark='深色模式';
  o.profElse='選擇其他國家';o.profEdit='關於你';o.profNone='未設定';o.profChange='修改';o.profThanks='謝謝';
  o.lblTilt='角度';o.lblHeight='高度';o.lblScene='哪個場景';
  o.hLow='蹲下';o.hEye='視線高度';o.hHigh='舉高';
@@ -2510,7 +2509,8 @@ function applyI18N(){
  setTx('courseLabel',t('courseLabel')); setTx('lblDate',t('lblDate')); setTx('lblSaved',t('lblSaved'));
  setHtml('myH1',t('myH1')); setTx('lblMode',t('lblMode')); setTx('lblLang',t('lblLang'));
  setTx('lblSet',t('lblSet')); setTx('lblPost',t('lblPost'));
- setTx('swThemeT',t('swThemeT'));setTx('swThemeP',t('swThemeP'));
+ setTx('lblTheme',t('lblTheme'));
+ if(typeof buildThemeGrid==='function') buildThemeGrid();
  setTx('swPhotoT',t('swPhotoT'));setTx('swPhotoP',t('swPhotoP'));
  setTx('swPopT',t('swPopT'));setTx('swPopP',t('swPopP'));
  setTx('swSeaT',t('swSeaT'));setTx('swSeaP',t('swSeaP'));
@@ -2909,11 +2909,11 @@ function renderBadges(){
  if(coordPal) b.push('<span class="bg n">'+(LANG==='ja'?'色の目':'Colour eye')+'</span>');
  if(SAVED.length>=3) b.push('<span class="bg n">'+(LANG==='ja'?'コース作成者':'Course maker')+'</span>');
  $('myBadges').innerHTML=b.join('');
- setTx('myName',LANG==='ja'?'ゲスト':'Guest');
+ setTx('myName','Guest');            /* one word in every language */
  setTx('myPts',(LANG==='ja'
    ? '貢献ポイント '+POINTS+' ・ 投稿 '+np+'件 ・ 現地報告 '+nf+'件'
    : POINTS+' points ・ '+np+' posts ・ '+nf+' reports'));
- $('avInit').textContent=(LANG==='ja'?'ゲ':'G');
+ $('avInit').textContent='G';
 }
 function renderPending(){
  if(!POSTS.length){ $('pendList').innerHTML='<div class="empty" style="padding:24px 0">'+esc(t('noPost'))+'</div>'; return; }
@@ -3410,10 +3410,23 @@ function setTheme(m){
 }
 function flipTheme(){
  var next=document.body.getAttribute('data-theme')==='light'?'dark':'light';
- setTheme(next); swSet($('swTheme'),next==='dark');
+ setTheme(next); buildThemeGrid();
 }
 $('themebtn').addEventListener('click',flipTheme);
-$('swTheme').addEventListener('click',flipTheme);
+/* A lone "make the screen dark" switch never says which mode you are in.
+   Two labelled options do, and the lit one is the answer. */
+function buildThemeGrid(){
+ var now=document.body.getAttribute('data-theme')==='light'?'light':'dark';
+ $('themeGrid').innerHTML=[['light','thLight'],['dark','thDark']].map(function(p){
+  return '<div class="lang-opt'+(now===p[0]?' on':'')+'" data-theme="'+p[0]+'">'+esc(t(p[1]))+'</div>';
+ }).join('');
+}
+$('themeGrid').addEventListener('click',function(e){
+ var d=e.target.closest('[data-theme]'); if(!d) return;
+ var want=d.getAttribute('data-theme');
+ if(want===document.body.getAttribute('data-theme')) return;
+ setTheme(want); buildThemeGrid(); buzz(8);
+});
 function goTab(id){
  closeSheet();
  document.body.classList.toggle('nomap',id!=='s-map');
@@ -3667,7 +3680,7 @@ function renderAll(){
  document.body.setAttribute('data-theme',th);
  $('tc').setAttribute('content',th==='light'?'#FFFFFF':'#08090C');
  swSet($('swPhoto'),PHOTO_PINS); swSet($('swPop'),POP_UNLOCK); swSet($('swSea'),SEA_BADGE);
- swSet($('swTheme'),document.body.getAttribute('data-theme')!=='light');
+ buildThemeGrid();
  if(!MODE){ onbSel='coord'; applyI18N(); $('onb').classList.add('on'); }
  else {
   applyI18N();
