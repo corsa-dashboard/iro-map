@@ -287,6 +287,34 @@ body[data-theme="light"] .themebtn .i-moon{display:none}
 .tg i{width:8px;height:8px;border-radius:50%;display:block}
 .tg.warn{background:rgba(255,94,122,.12);border-color:rgba(255,94,122,.35);color:#FF8FA8}
 .tg.ok{background:rgba(18,168,122,.12);border-color:rgba(18,168,122,.35);color:var(--new)}
+/* --- first-use profile --- */
+/* The action has to stay on screen. Measured: with 20 countries the button
+   landed at y=797 on an 812px phone, i.e. invisible. The list scrolls, the
+   buttons do not. */
+.onb.prof{overflow:hidden}
+.onb.prof .oh{flex:0 0 auto}
+.pf-body{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.pf-scroll{flex:1 1 auto;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;
+  mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent)}
+.pf-act{flex:0 0 auto;padding-top:12px}
+.pf-l{font-size:12px;color:var(--tx3);letter-spacing:.04em;margin:16px 0 8px;font-weight:600}
+.pf-l:first-child{margin-top:0}
+.pf-chips{display:flex;flex-wrap:wrap;gap:7px}
+.pf-chips b{font-weight:500;font-size:13px;padding:8px 13px;border-radius:999px;cursor:pointer;
+ border:1px solid var(--line);background:var(--panel);color:var(--tx2);
+ transition:background .12s,color .12s,border-color .12s;-webkit-tap-highlight-color:transparent}
+.pf-chips b:active{transform:scale(.96)}
+.pf-chips b.more{background:transparent;border-style:dashed;color:var(--tx3)}
+.pf-chips b.on{background:var(--inv-bg);border-color:var(--inv-bg);color:var(--inv-tx);font-weight:650}
+.pf-note{font-size:11.5px;line-height:1.6;color:var(--tx3);margin:20px 0 14px;
+ padding:10px 12px;border-radius:0 10px 10px 0;background:var(--panel);
+ border:1px solid var(--line);border-left:3px solid var(--tx3)}
+/* my page row */
+.pf-row{display:flex;align-items:center;gap:10px;margin-top:10px;padding:13px 14px;
+ border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.pf-row strong{font-size:13.5px;font-weight:600;flex:1;letter-spacing:-.01em}
+.pf-row em{font-style:normal;font-size:12px;color:var(--tx3)}
 .caution{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 .cg{border-radius:14px;padding:11px 13px;font-size:12px;line-height:1.55;color:var(--tx);
   border:1px solid var(--line);background:var(--panel2);border-left-width:3px;border-radius:0 14px 14px 0}
@@ -671,6 +699,29 @@ body.nomap .themebtn{display:none}
   </div>
 </div>
 
+<!-- ============ PROFILE (first use) ============ -->
+<div class="onb prof" id="prof">
+  <div class="oh">
+    <h1 id="profTitle"></h1>
+    <p class="olead" id="profLead"></p>
+  </div>
+  <div class="ob pf-body">
+    <div class="pf-scroll">
+      <p class="pf-l" id="pfCL"></p>
+      <div class="pf-chips" id="pfCountry"></div>
+      <p class="pf-l" id="pfAL"></p>
+      <div class="pf-chips" id="pfAge"></div>
+      <p class="pf-l" id="pfGL"></p>
+      <div class="pf-chips" id="pfGender"></div>
+      <p class="pf-note" id="pfNote"></p>
+    </div>
+    <div class="pf-act">
+      <div class="start" id="pfGo"></div>
+      <div class="skip" id="pfSkip"></div>
+    </div>
+  </div>
+</div>
+
 <div class="app">
 
 <div class="themebtn" id="themebtn" role="button" aria-label="theme">
@@ -816,6 +867,11 @@ body.nomap .themebtn{display:none}
 
       <p class="label" id="lblMode">入口</p>
       <div class="modegrid" id="modeGrid"></div>
+
+      <p class="label" id="pfRowL">あなたのこと</p>
+      <div class="pf-row" id="pfRow" role="button">
+        <strong id="pfRowV">未設定</strong><em id="pfRowB">変える</em>
+      </div>
 
       <p class="label" id="lblLang">言語 / Language</p>
       <div class="langgrid" id="langGrid"></div>
@@ -1139,6 +1195,26 @@ var T={
   do_area:'指定の場所から撮る',
   sev_danger:'危険',sev_rule:'禁止・許可',sev_care:'配慮',sev_area:'撮影できる場所',
   cautionGuide:'この場所の注意',
+  lblTilt:'角度',lblHeight:'高さ',lblScene:'どのシーン',
+  hLow:'しゃがむ',hEye:'目の高さ',hHigh:'高く構える',
+  hLowG:'しゃがんで撮る',hEyeG:'目の高さで撮る',hHighG:'腕を伸ばして高く構える',
+  tiltUp:'やや上向き',tiltDown:'やや下向き',tiltFlat:'水平',
+  gTiltUp:'もう少し上に向ける',gTiltDown:'もう少し下に向ける',
+  gAligned2:'この向き・この角度。撮ってください',
+  gTiltAsk:'角度を合わせてください',
+  sdAskH:'どの高さで撮りましたか',sdSkip:'あとで',
+  sdHave2:'記録済み',sdRecOk2:'向きと角度を記録しました',
+  scEp:'第{e}話',scFmt:'{w} ・ 第{e}話 {t}',
+  scNote:'公式の映像は載せません。場所と向きだけを記録しています。',
+  profTitle:'あなたのことを<br><span>少しだけ</span>。',
+  profLead:'どんな人が使っているかを知るためだけに使います。名前も連絡先も聞きません。答えなくても全部使えます。',
+  profCountry:'どこから来ましたか',profAge:'年齢',profGender:'性別',
+  profOther:'その他',profNo:'答えない',
+  gF:'女性',gM:'男性',gX:'その他',
+  ageU18:'17以下',age18:'18〜24',age25:'25〜34',age35:'35〜44',age45:'45〜54',age55:'55以上',
+  profGo:'はじめる',profSkip:'答えずに始める',
+  profLocal:'いまは端末の中だけに保存されます。どこにも送っていません。',
+  profElse:'ちがう国を選ぶ',profEdit:'あなたのこと',profNone:'未設定',profChange:'変える',profThanks:'ありがとうございます',
   dateA:'午後から夕方の定番',dateB:'夜に強いコース',dateC:'午前の静かなコース',
   dateAp:'壁・街歩き・夕景',dateBp:'夜景・ネオン・横丁',dateCp:'自然・レトロ・人が少ない',
   order:'回る順',optim:'近い順に並べ替えました',
@@ -1251,6 +1327,26 @@ var T={
   do_area:'Shoot from the designated spot.',
   sev_danger:'Danger',sev_rule:'Rules',sev_care:'Be considerate',sev_area:'Where to shoot',
   cautionGuide:'Before you go',
+  lblTilt:'Tilt',lblHeight:'Height',lblScene:'Which scene',
+  hLow:'Crouch',hEye:'Eye level',hHigh:'Held high',
+  hLowG:'Crouch down to shoot',hEyeG:'Shoot at eye level',hHighG:'Hold it up at arm\u2019s length',
+  tiltUp:'tilted up',tiltDown:'tilted down',tiltFlat:'level',
+  gTiltUp:'Tilt it up a little',gTiltDown:'Tilt it down a little',
+  gAligned2:'This way, this angle. Shoot.',
+  gTiltAsk:'Now match the angle',
+  sdAskH:'How high was it shot from?',sdSkip:'Later',
+  sdHave2:'Recorded',sdRecOk2:'Direction and angle recorded',
+  scEp:'Ep. {e}',scFmt:'{w} \u30fb Ep. {e} {t}',
+  scNote:'We never host the footage. Only the place and the direction.',
+  profTitle:'A little <span>about you</span>.',
+  profLead:'Only to learn who is using this. No name, no contact details. Everything works whether you answer or not.',
+  profCountry:'Where are you from?',profAge:'Age',profGender:'Gender',
+  profOther:'Other',profNo:'Prefer not to say',
+  gF:'Female',gM:'Male',gX:'Other',
+  ageU18:'Under 18',age18:'18\u201324',age25:'25\u201334',age35:'35\u201344',age45:'45\u201354',age55:'55+',
+  profGo:'Start',profSkip:'Skip and start',
+  profLocal:'This stays on your device for now. Nothing has been sent anywhere.',
+  profElse:'Pick a different country',profEdit:'About you',profNone:'Not set',profChange:'Change',profThanks:'Thank you',
   dateA:'Afternoon into golden hour',dateB:'Strong at night',dateC:'Quiet morning',
   dateAp:'Walls, streets, sunset',dateBp:'Night views, neon, alleys',dateCp:'Nature, old town, few people',
   order:'Order',optim:'Reordered by distance',
@@ -1354,6 +1450,26 @@ var T={
   do_area:'지정된 장소에서 찍는다.',
   sev_danger:'위험',sev_rule:'금지・허가',sev_care:'배려',sev_area:'촬영 가능 장소',
   cautionGuide:'이곳의 주의사항',
+  lblTilt:'각도',lblHeight:'높이',lblScene:'어느 장면',
+  hLow:'쪼그려 앉기',hEye:'눈높이',hHigh:'높이 들기',
+  hLowG:'쪼그려 앉아 촬영',hEyeG:'눈높이에서 촬영',hHighG:'팔을 뻗어 높이 들고 촬영',
+  tiltUp:'약간 위로',tiltDown:'약간 아래로',tiltFlat:'수평',
+  gTiltUp:'조금 더 위로',gTiltDown:'조금 더 아래로',
+  gAligned2:'이 방향, 이 각도. 찍으세요',
+  gTiltAsk:'각도를 맞춰 주세요',
+  sdAskH:'어느 높이에서 찍었나요',sdSkip:'나중에',
+  sdHave2:'기록됨',sdRecOk2:'방향과 각도를 기록했습니다',
+  scEp:'{e}화',scFmt:'{w} ・ {e}화 {t}',
+  scNote:'공식 영상은 싣지 않습니다. 장소와 방향만 기록합니다.',
+  profTitle:'당신에 대해<br><span>조금만</span>.',
+  profLead:'어떤 분들이 쓰는지 알기 위해서만 사용합니다. 이름도 연락처도 묻지 않습니다. 답하지 않아도 전부 쓸 수 있습니다.',
+  profCountry:'어디에서 오셨나요',profAge:'나이',profGender:'성별',
+  profOther:'기타',profNo:'답하지 않음',
+  gF:'여성',gM:'남성',gX:'기타',
+  ageU18:'17세 이하',age18:'18~24',age25:'25~34',age35:'35~44',age45:'45~54',age55:'55세 이상',
+  profGo:'시작하기',profSkip:'답하지 않고 시작',
+  profLocal:'지금은 기기 안에만 저장됩니다. 어디에도 보내지 않았습니다.',
+  profElse:'다른 나라 선택',profEdit:'당신에 대해',profNone:'미설정',profChange:'변경',profThanks:'감사합니다',
   dateA:'오후에서 노을까지',dateB:'밤에 강한 코스',dateC:'조용한 오전 코스',
   dateAp:'벽・거리・노을',dateBp:'야경・네온・골목',dateCp:'자연・레트로・한적',
   order:'도는 순서',optim:'가까운 순으로 정렬했습니다',posted:'내 게시물'},
@@ -1455,12 +1571,52 @@ var T={
   do_area:'请在指定位置拍摄。',
   sev_danger:'危险',sev_rule:'禁止・许可',sev_care:'请注意',sev_area:'可拍摄的位置',
   cautionGuide:'前往前请确认',
+  lblTilt:'角度',lblHeight:'高度',lblScene:'哪个场景',
+  hLow:'蹲下',hEye:'视线高度',hHigh:'举高',
+  hLowG:'蹲下拍摄',hEyeG:'在视线高度拍摄',hHighG:'伸直手臂举高拍摄',
+  tiltUp:'略向上',tiltDown:'略向下',tiltFlat:'水平',
+  gTiltUp:'再往上一点',gTiltDown:'再往下一点',
+  gAligned2:'这个方向、这个角度。可以拍了',
+  gTiltAsk:'请对准角度',
+  sdAskH:'是在什么高度拍的',sdSkip:'稍后',
+  sdHave2:'已记录',sdRecOk2:'已记录方向和角度',
+  scEp:'第{e}集',scFmt:'{w} ・ 第{e}集 {t}',
+  scNote:'我们不放官方影像，只记录地点和方向。',
+  profTitle:'想稍微<br><span>了解你</span>。',
+  profLead:'只用于了解使用者的构成。不会询问姓名和联系方式。不回答也能使用全部功能。',
+  profCountry:'您来自哪里',profAge:'年龄',profGender:'性别',
+  profOther:'其他',profNo:'不想回答',
+  gF:'女性',gM:'男性',gX:'其他',
+  ageU18:'17岁以下',age18:'18~24',age25:'25~34',age35:'35~44',age45:'45~54',age55:'55岁以上',
+  profGo:'开始',profSkip:'不回答，直接开始',
+  profLocal:'目前只保存在本机。没有发送到任何地方。',
+  profElse:'选择其他国家',profEdit:'关于你',profNone:'未设置',profChange:'修改',profThanks:'谢谢',
   dateA:'下午到黄昏',dateB:'夜间路线',dateC:'安静的上午',
   dateAp:'墙面・街道・夕景',dateBp:'夜景・霓虹・小巷',dateCp:'自然・复古・人少',
   order:'顺序',optim:'已按距离排序',posted:'我的投稿'}
 };
 /* zh-Hant inherits zh and overrides the labels that differ */
 T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
+ o.profTitle='想稍微<br><span>了解你</span>。';
+ o.profLead='只用於了解使用者的組成。不會詢問姓名和聯絡方式。不回答也能使用全部功能。';
+ o.profCountry='您來自哪裡';o.profAge='年齡';o.profGender='性別';
+ o.profOther='其他';o.profNo='不想回答';
+ o.gF='女性';o.gM='男性';o.gX='其他';
+ o.ageU18='17歲以下';o.age18='18~24';o.age25='25~34';o.age35='35~44';o.age45='45~54';o.age55='55歲以上';
+ o.profGo='開始';o.profSkip='不回答，直接開始';
+ o.profLocal='目前只儲存在本機。沒有傳送到任何地方。';
+ o.profElse='選擇其他國家';o.profEdit='關於你';o.profNone='未設定';o.profChange='修改';o.profThanks='謝謝';
+ o.lblTilt='角度';o.lblHeight='高度';o.lblScene='哪個場景';
+ o.hLow='蹲下';o.hEye='視線高度';o.hHigh='舉高';
+ o.hLowG='蹲下拍攝';o.hEyeG='在視線高度拍攝';o.hHighG='伸直手臂舉高拍攝';
+ o.tiltUp='略向上';o.tiltDown='略向下';o.tiltFlat='水平';
+ o.gTiltUp='再往上一點';o.gTiltDown='再往下一點';
+ o.gAligned2='這個方向、這個角度。可以拍了';
+ o.gTiltAsk='請對準角度';
+ o.sdAskH='是在什麼高度拍的';o.sdSkip='稍後';
+ o.sdHave2='已記錄';o.sdRecOk2='已記錄方向和角度';
+ o.scEp='第{e}集';o.scFmt='{w} ・ 第{e}集 {t}';
+ o.scNote='我們不放官方影像，只記錄地點和方向。';
  o.flag_rail='靠近鐵道・道口';o.flag_road='靠近車道';o.flag_priv='附近有私有土地・住宅';
  o.flag_night='夜間較暗';o.flag_perm='需要拍攝許可';o.flag_crowd='擁擠・禁用三腳架';
  o.flag_resi='住宅區';o.flag_noph='有禁止拍攝的區域';o.flag_area='設有指定拍攝位';
@@ -2382,6 +2538,8 @@ function applyI18N(){
   : 'Sample data — positions and figures are provisional — photos © their Wikimedia Commons authors (CC)');
  setHtml('onbTitle',t('onbTitle')); setTx('onbLead',t('onbLead'));
  setTx('onbStart',t('onbStart')); setTx('onbSkip',t('onbSkip'));
+ if(typeof renderProfRow==='function') renderProfRow();
+ if(typeof buildProf==='function'&&$('prof').classList.contains('on')) buildProf();
  setTx('lblDate',t('lblDate'));
  buildChips(); buildWChips(); buildOnbPicks(); buildModeGrid(); buildLangGrid(); buildHue();
  renderAll();
@@ -3354,6 +3512,132 @@ rail.addEventListener('scroll',function(){
 /* =========================================================================
    ONBOARD
    ========================================================================= */
+
+/* =========================================================================
+   FIRST USE — who is using this
+   -------------------------------------------------------------------------
+   Country, age band and gender, asked once. Three rules hold it together:
+
+   1. Nothing here blocks the app. Every answer is optional and the skip is
+      a real skip, not a nag that returns.
+   2. We ask for no name and no contact. Bands, not a birthday.
+   3. The answers stay on this device. There is no server yet, so the screen
+      says exactly that. The moment one exists this is the only function that
+      changes -- and the text has to change with it.
+
+   Country names come from Intl.DisplayNames, so 20 countries cost us no
+   translation strings in any of the five languages.
+   ========================================================================= */
+var PCC=['JP','KR','CN','TW','HK','US','TH','SG','AU','VN','PH','MY','ID','GB','CA','FR','DE','IT','ES','IN'];
+var PAGE=['ageU18','age18','age25','age35','age45','age55'];
+var PGEN=['gF','gM','gX'];
+var PROF=null;
+try{ PROF=JSON.parse(localStorage.getItem('iromap:prof')||'null'); }catch(e){ PROF=null; }
+var pfPick={c:null,a:null,g:null};
+var pfExpand=false;
+
+function countryName(code){
+ try{
+  var d=new Intl.DisplayNames([LANG==='zt'?'zh-Hant':(LANG==='zh'?'zh-Hans':LANG)],{type:'region'});
+  return d.of(code)||code;
+ }catch(e){ return code; }
+}
+/* Best guess from the browser, offered as a default the user can change. */
+function guessCountry(){
+ /* "ja" alone carries no region, but navigator.languages usually also holds
+    "ja-JP" further down the list, so look at all of them, not just the first. */
+ try{
+  var ls=(navigator.languages&&navigator.languages.length)?navigator.languages
+        :(navigator.language?[navigator.language]:[]);
+  for(var i=0;i<ls.length;i++){
+   var m=String(ls[i]).match(/[-_]([A-Za-z]{2})$/);
+   if(m){ var c=m[1].toUpperCase(); if(PCC.indexOf(c)>=0) return c; }
+  }
+ }catch(e){}
+ try{
+  var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+  var TZ={'Asia/Tokyo':'JP','Asia/Seoul':'KR','Asia/Shanghai':'CN','Asia/Taipei':'TW',
+   'Asia/Hong_Kong':'HK','Asia/Bangkok':'TH','Asia/Singapore':'SG','Asia/Ho_Chi_Minh':'VN',
+   'Asia/Manila':'PH','Asia/Kuala_Lumpur':'MY','Asia/Jakarta':'ID','Asia/Kolkata':'IN',
+   'Europe/London':'GB','Europe/Paris':'FR','Europe/Berlin':'DE','Europe/Rome':'IT',
+   'Europe/Madrid':'ES','Australia/Sydney':'AU'};
+  if(TZ[tz]) return TZ[tz];
+ }catch(e){}
+ return null;
+}
+function chips(el,items,sel,key){
+ el.innerHTML=items.map(function(it){
+  return '<b data-k="'+key+'" data-v="'+it.v+'"'+(sel===it.v?' class="on"':'')+'>'+esc(it.n)+'</b>';
+ }).join('');
+}
+function buildProf(){
+ setHtml('profTitle',t('profTitle')); setTx('profLead',t('profLead'));
+ setTx('pfCL',t('profCountry')); setTx('pfAL',t('profAge')); setTx('pfGL',t('profGender'));
+ setTx('pfNote',t('profLocal'));
+ setTx('pfGo',t('profGo')); setTx('pfSkip',t('profSkip'));
+ /* Twenty countries is seven rows of chips, which pushed the gender question
+    off the bottom of the screen. When the guess is right -- and it reads the
+    region out of the browser -- one chip is the whole question. */
+ if(!pfExpand && pfPick.c && pfPick.c!=='XX' && pfPick.c!=='--'){
+  $('pfCountry').innerHTML=
+    '<b class="on" data-k="c" data-v="'+pfPick.c+'">'+esc(countryName(pfPick.c))+'</b>'
+   +'<b class="more" id="pfMore">'+esc(t('profElse'))+'</b>';
+ }else{
+  var cs=PCC.map(function(c){ return {v:c,n:countryName(c)}; });
+  cs.sort(function(a,b){ return a.n.localeCompare(b.n,LANG==='zt'?'zh-Hant':LANG); });
+  cs.push({v:'XX',n:t('profOther')});
+  cs.push({v:'--',n:t('profNo')});
+  chips($('pfCountry'),cs,pfPick.c,'c');
+ }
+ chips($('pfAge'),PAGE.map(function(k){return {v:k,n:t(k)}})
+   .concat([{v:'--',n:t('profNo')}]),pfPick.a,'a');
+ chips($('pfGender'),PGEN.map(function(k){return {v:k,n:t(k)}})
+   .concat([{v:'--',n:t('profNo')}]),pfPick.g,'g');
+}
+function openProf(){
+ pfExpand=false;
+ if(!pfPick.c&&!PROF) pfPick.c=guessCountry();
+ if(PROF){ pfPick={c:PROF.c||null,a:PROF.a||null,g:PROF.g||null}; }
+ buildProf();
+ $('prof').classList.add('on');
+}
+function saveProf(answered){
+ PROF=answered?{c:pfPick.c,a:pfPick.a,g:pfPick.g,at:Date.now()}:{skipped:true,at:Date.now()};
+ try{ localStorage.setItem('iromap:prof',JSON.stringify(PROF)); }catch(e){}
+ $('prof').classList.remove('on');
+ if(typeof renderProfRow==='function') renderProfRow();
+}
+['pfCountry','pfAge','pfGender'].forEach(function(id){
+ $(id).addEventListener('click',function(e){
+  if(e.target.id==='pfMore'){ pfExpand=true; buildProf(); buzz(6); return; }
+  var b=e.target.closest('b[data-v]'); if(!b) return;
+  /* choosing from the open list closes it again */
+  if(b.getAttribute('data-k')==='c') pfExpand=false;
+  var k=b.getAttribute('data-k'), v=b.getAttribute('data-v');
+  pfPick[k]=(pfPick[k]===v)?null:v;      /* tapping again clears it */
+  buildProf(); buzz(6);
+ });
+});
+$('pfGo').addEventListener('click',function(){ saveProf(true); toast(t('profThanks')); });
+$('pfSkip').addEventListener('click',function(){ saveProf(false); });
+
+/* my page row */
+function profSummary(){
+ if(!PROF||PROF.skipped) return t('profNone');
+ var p=[];
+ if(PROF.c&&PROF.c!=='--') p.push(PROF.c==='XX'?t('profOther'):countryName(PROF.c));
+ if(PROF.a&&PROF.a!=='--') p.push(t(PROF.a));
+ if(PROF.g&&PROF.g!=='--') p.push(t(PROF.g));
+ return p.length?p.join(' ・ '):t('profNone');
+}
+function renderProfRow(){
+ var r=$('pfRow'); if(!r) return;
+ setTx('pfRowL',t('profEdit'));
+ $('pfRowV').textContent=profSummary();
+ setTx('pfRowB',t('profChange'));
+}
+$('pfRow')&&$('pfRow').addEventListener('click',openProf);
+
 var onbSel=MODE||'coord';
 $('onbPick').addEventListener('click',function(e){
  var d=e.target.closest('[data-pick]'); if(!d) return;
@@ -3362,9 +3646,11 @@ $('onbPick').addEventListener('click',function(e){
 $('onbStart').addEventListener('click',function(){
  $('onb').classList.remove('on');
  setMode(onbSel,true);
+ if(!PROF) openProf();
 });
 $('onbSkip').addEventListener('click',function(){
  $('onb').classList.remove('on');
+ if(!PROF) openProf();
  setMode(MODE||'coord',true);
 });
 
@@ -3383,7 +3669,12 @@ function renderAll(){
  swSet($('swPhoto'),PHOTO_PINS); swSet($('swPop'),POP_UNLOCK); swSet($('swSea'),SEA_BADGE);
  swSet($('swTheme'),document.body.getAttribute('data-theme')!=='light');
  if(!MODE){ onbSel='coord'; applyI18N(); $('onb').classList.add('on'); }
- else { applyI18N(); }
+ else {
+  applyI18N();
+  /* Chose an entrance on an earlier visit but never saw this screen: ask now. */
+  if(!PROF) openProf();
+ }
+ renderProfRow();
  initMap();
  /* deep link ?spot=... */
  try{
