@@ -101,31 +101,27 @@ body[data-theme="light"] .maplibregl-ctrl-attrib{background:rgba(255,255,255,.74
    animates each of those writes and the bubble permanently chases a position
    the map has already left -- it swims. `.pin` keeps its transition on the
    inner `.pb`, which is why pins sit still and these did not. */
-.bub{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
-.bub .b{position:relative;min-width:50px;height:50px;padding:0 10px;border-radius:999px;display:flex;
-  align-items:center;justify-content:center;gap:5px;background:var(--glass);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);
-  box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:16px;font-weight:700;letter-spacing:-.01em}
-.bub .b s{text-decoration:none;font-size:10px;font-weight:500;color:var(--tx3)}
-.bub .n{font-size:11px;font-weight:600;color:var(--tx);
+.bub{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+/* NO transition on this element -- MapLibre writes transform on a marker's
+   root every frame of a pan, so a transition here makes the badge swim. */
+.bub .b{position:relative;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 8px 20px rgba(0,0,0,.45))}
+.bub .b svg{display:block}
+.bub .bubdisc{fill:var(--glass)}
+/* photo colours run pale; a rim keeps every dot legible on either theme */
+.bub .bubdot{stroke:rgba(0,0,0,.34);stroke-width:.6;paint-order:stroke}
+body[data-theme="light"] .bub .bubdot{stroke:rgba(255,255,255,.55)}
+ /* long names ran off the right edge of the phone, so cap and clip */
+.bub .n{max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11px;font-weight:600;color:var(--tx);
   text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.4)}
 body[data-theme="light"] .bub .n{text-shadow:0 1px 3px rgba(255,255,255,.9)}
-.bub .tier{position:absolute;left:50%;transform:translateX(-50%);bottom:-7px;height:15px;padding:0 7px;
-  border-radius:8px;display:none;align-items:center;font-size:10px;font-weight:800;letter-spacing:.04em;
-  white-space:nowrap;border:1.4px solid var(--pinbd)}
-.bub.t-dense .tier.dense{display:flex;background:var(--panel2);color:var(--tx2);border-color:var(--line)}
-.bub.t-watch .tier.watch{display:flex;background:var(--gold);color:#2A1D05}
-.bub.t-pop   .tier.pop{display:flex;background:#fff;color:#0A0C11}
-.bub.t-rise  .tier.rise{display:flex;background:var(--rise);color:#fff}
-.bub.t-gem   .tier.gem{display:flex;background:var(--new);color:#05291E}
-.bub.t-pop .b,.bub.t-rise .b{border-color:rgba(255,255,255,.4)}
-.bub.t-rise .b:before{content:"";position:absolute;inset:-7px;border-radius:32px;
-  background:radial-gradient(closest-side,rgba(255,90,130,.30),transparent);z-index:-1}
-.bub.t-pop .b:before{content:"";position:absolute;inset:-7px;border-radius:32px;
-  background:radial-gradient(closest-side,rgba(255,212,137,.26),transparent);z-index:-1}
-.bub.far .b{min-width:58px;height:58px;font-size:18px;border-radius:29px}
+.bub.t-rise .b:after,.bub.t-pop .b:after{content:"";position:absolute;inset:-6px;
+  border-radius:999px;pointer-events:none}
+.bub.t-rise .b:after{box-shadow:0 0 0 1px rgba(255,107,107,.45)}
+.bub.t-pop  .b:after{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .bub.far .n{font-size:12px}
-.bub.anime .b{border-color:rgba(201,167,255,.5)}
+.bub.anime .bubdisc{stroke:rgba(201,167,255,.45);stroke-width:1}
 
 /* ---------- TOP ---------- */
 .top{position:relative;z-index:6;padding:10px 14px 0;pointer-events:none}
@@ -1188,7 +1184,7 @@ var T={
   swPhotoT:'寄ると写真ピンに変える',swPhotoP:'ズーム16以上で、ピンの中が写真になります',
   swPopT:'人気指標を解禁する',swPopP:'いまは封印中。データが溜まった状態を模擬します（実データではありません）',
   swSeaT:'季節のバッジを出す',swSeaP:'今の月に見頃のスポットに印を付けます',
-  wSugT:'作品',wNone:'その作品の場所はまだありません',wCount:'件',liTitle:'ログイン',liLead:'保存した場所や投稿を、機種を変えても持っていけます。',liWip:'準備中です。いまは押してもどこにも送っていません。この端末の中だけで動いています。',liGoogleT:'Google で続行',liOr:'または',liMailL:'メールアドレス',liMailGoT:'メールで続ける',liLater:'あとで',liBad:'メールアドレスの形になっていません',liOut:'ログアウト',liDone:'ログインしました（準備中のため端末内だけ）',liOutDone:'ログアウトしました',liAcct:'アカウント',liNo:'ログインしていません',liGo:'ログイン',liWipReal:'Googleログインは本物です。ただし保存先がまだないので、この端末の中だけに残ります。',liLoad:'Google を読み込んでいます…',liNoNet:'Google に繋がりませんでした。通信を確認してください',liFail:'ログイン情報を読み取れませんでした',liReal:'Google でログインしました（端末内のみ）',lblTheme:'画面',thLight:'ライトモード',thDark:'ダークモード',swThemeT:'暗い画面にする',swThemeP:'夜の撮影でまぶしくないように',
+  wSugT:'作品',wNone:'その作品の場所はまだありません',wCount:'件',liTitle:'ログイン',liLead:'保存した場所や投稿を、機種を変えても持っていけます。',liWip:'準備中です。いまは押してもどこにも送っていません。この端末の中だけで動いています。',liGoogleT:'Google で続行',liOr:'または',liMailL:'メールアドレス',liMailGoT:'メールで続ける',liLater:'あとで',liBad:'メールアドレスの形になっていません',liOut:'ログアウト',liDone:'ログインしました（準備中のため端末内だけ）',liOutDone:'ログアウトしました',liAcct:'アカウント',liNo:'ログインしていません',liGo:'ログイン',liWipReal:'Googleログインは本物です。ただし保存先がまだないので、この端末の中だけに残ります。',liLoad:'Google を読み込んでいます…',liNoNet:'Google に繋がりませんでした。通信を確認してください',liFail:'ログイン情報を読み取れませんでした',liReal:'Google でログインしました（端末内のみ）',areaMore:'ほか',lblTheme:'画面',thLight:'ライトモード',thDark:'ダークモード',swThemeT:'暗い画面にする',swThemeP:'夜の撮影でまぶしくないように',
   camHintC:'服全体が入るように撮ってください',camHintP:'撮りたい景色を画面いっぱいに',
   camAlt:'写真から選ぶ',camFlip:'カメラ切替',
   camNo:'カメラを使えませんでした。写真から選んでください。',
@@ -1319,7 +1315,7 @@ var T={
   swPhotoT:'Photo pins when zoomed in',swPhotoP:'From zoom 16, the pin shows the photo',
   swPopT:'Unlock popularity',swPopP:'Sealed for now. This simulates a state with enough data (not real figures)',
   swSeaT:'Seasonal badges',swSeaP:'Marks spots at their best this month',
-  wSugT:'Works',wNone:'No spots for that work yet',wCount:'spots',liTitle:'Sign in',liLead:'Keep your saved spots and posts when you change phones.',liWip:'Not finished yet. Pressing this sends nothing anywhere. It only works inside this device.',liGoogleT:'Continue with Google',liOr:'or',liMailL:'Email address',liMailGoT:'Continue with email',liLater:'Later',liBad:'That is not an email address',liOut:'Sign out',liDone:'Signed in (device only, for now)',liOutDone:'Signed out',liAcct:'Account',liNo:'Not signed in',liGo:'Sign in',liWipReal:'This Google sign-in is real. There is nowhere to store it yet, so it stays on this device.',liLoad:'Loading Google…',liNoNet:'Could not reach Google. Check your connection',liFail:'Could not read the sign-in details',liReal:'Signed in with Google (this device only)',lblTheme:'Appearance',thLight:'Light',thDark:'Dark',swThemeT:'Dark screen',swThemeP:'Easier on the eyes when shooting at night',
+  wSugT:'Works',wNone:'No spots for that work yet',wCount:'spots',liTitle:'Sign in',liLead:'Keep your saved spots and posts when you change phones.',liWip:'Not finished yet. Pressing this sends nothing anywhere. It only works inside this device.',liGoogleT:'Continue with Google',liOr:'or',liMailL:'Email address',liMailGoT:'Continue with email',liLater:'Later',liBad:'That is not an email address',liOut:'Sign out',liDone:'Signed in (device only, for now)',liOutDone:'Signed out',liAcct:'Account',liNo:'Not signed in',liGo:'Sign in',liWipReal:'This Google sign-in is real. There is nowhere to store it yet, so it stays on this device.',liLoad:'Loading Google…',liNoNet:'Could not reach Google. Check your connection',liFail:'Could not read the sign-in details',liReal:'Signed in with Google (this device only)',areaMore:'& more',lblTheme:'Appearance',thLight:'Light',thDark:'Dark',swThemeT:'Dark screen',swThemeP:'Easier on the eyes when shooting at night',
   camHintC:'Fit your whole outfit in frame',camHintP:'Fill the frame with the view',
   camAlt:'From photos',camFlip:'Flip',
   camNo:'Could not use the camera. Pick a photo instead.',
@@ -1450,7 +1446,7 @@ var T={
   swPhotoT:'확대하면 사진 핀',swPhotoP:'줌 16 이상에서 핀 안이 사진이 됩니다',
   swPopT:'인기 지표 해제',swPopP:'지금은 봉인 중. 데이터가 쌓인 상태를 모의합니다（실제 수치 아님）',
   swSeaT:'계절 배지 표시',swSeaP:'이번 달이 제철인 스폿에 표시',
-  wSugT:'작품',wNone:'아직 해당 작품의 장소가 없습니다',wCount:'곳',liTitle:'로그인',liLead:'저장한 장소와 게시물을 기기를 바꿔도 가져갈 수 있습니다.',liWip:'준비 중입니다. 지금 눌러도 아무 데도 전송되지 않습니다. 이 기기 안에서만 작동합니다.',liGoogleT:'Google로 계속하기',liOr:'또는',liMailL:'이메일 주소',liMailGoT:'이메일로 계속하기',liLater:'나중에',liBad:'이메일 주소 형식이 아닙니다',liOut:'로그아웃',liDone:'로그인했습니다 (준비 중이라 기기 안에만)',liOutDone:'로그아웃했습니다',liAcct:'계정',liNo:'로그인하지 않았습니다',liGo:'로그인',liWipReal:'Google 로그인은 진짜입니다. 다만 저장할 곳이 아직 없어 이 기기 안에만 남습니다.',liLoad:'Google을 불러오는 중…',liNoNet:'Google에 연결하지 못했습니다. 통신을 확인해 주세요',liFail:'로그인 정보를 읽지 못했습니다',liReal:'Google로 로그인했습니다 (이 기기 안에만)',lblTheme:'화면',thLight:'라이트 모드',thDark:'다크 모드',swThemeT:'어두운 화면',swThemeP:'야간 촬영 시 눈부시지 않게',
+  wSugT:'작품',wNone:'아직 해당 작품의 장소가 없습니다',wCount:'곳',liTitle:'로그인',liLead:'저장한 장소와 게시물을 기기를 바꿔도 가져갈 수 있습니다.',liWip:'준비 중입니다. 지금 눌러도 아무 데도 전송되지 않습니다. 이 기기 안에서만 작동합니다.',liGoogleT:'Google로 계속하기',liOr:'또는',liMailL:'이메일 주소',liMailGoT:'이메일로 계속하기',liLater:'나중에',liBad:'이메일 주소 형식이 아닙니다',liOut:'로그아웃',liDone:'로그인했습니다 (준비 중이라 기기 안에만)',liOutDone:'로그아웃했습니다',liAcct:'계정',liNo:'로그인하지 않았습니다',liGo:'로그인',liWipReal:'Google 로그인은 진짜입니다. 다만 저장할 곳이 아직 없어 이 기기 안에만 남습니다.',liLoad:'Google을 불러오는 중…',liNoNet:'Google에 연결하지 못했습니다. 통신을 확인해 주세요',liFail:'로그인 정보를 읽지 못했습니다',liReal:'Google로 로그인했습니다 (이 기기 안에만)',areaMore:'외',lblTheme:'화면',thLight:'라이트 모드',thDark:'다크 모드',swThemeT:'어두운 화면',swThemeP:'야간 촬영 시 눈부시지 않게',
   camHintC:'옷 전체가 들어가도록 찍어 주세요',camHintP:'담고 싶은 풍경을 화면에 가득',
   camAlt:'사진에서 선택',camFlip:'카메라 전환',
   camNo:'카메라를 사용할 수 없습니다. 사진에서 선택해 주세요.',
@@ -1572,7 +1568,7 @@ var T={
   swPhotoT:'放大后变照片图钉',swPhotoP:'缩放16以上，图钉内变成照片',
   swPopT:'解锁人气指标',swPopP:'目前封存。模拟数据充足后的状态（非真实数字）',
   swSeaT:'显示季节徽章',swSeaP:'标记本月正当季的地点',
-  wSugT:'作品',wNone:'暂时没有该作品的地点',wCount:'处',liTitle:'登录',liLead:'换手机也能带走收藏的地点和投稿。',liWip:'尚未完成。现在点击不会发送到任何地方，只在本机内运作。',liGoogleT:'使用 Google 继续',liOr:'或',liMailL:'电子邮件地址',liMailGoT:'使用邮箱继续',liLater:'稍后',liBad:'不是邮箱地址的格式',liOut:'退出登录',liDone:'已登录（准备中，仅限本机）',liOutDone:'已退出登录',liAcct:'账号',liNo:'未登录',liGo:'登录',liWipReal:'Google 登录是真实的。但还没有保存的地方，所以只留在本机。',liLoad:'正在载入 Google…',liNoNet:'无法连接 Google，请检查网络',liFail:'无法读取登录信息',liReal:'已使用 Google 登录（仅限本机）',lblTheme:'界面',thLight:'浅色模式',thDark:'深色模式',swThemeT:'深色界面',swThemeP:'夜间拍摄不刺眼',
+  wSugT:'作品',wNone:'暂时没有该作品的地点',wCount:'处',liTitle:'登录',liLead:'换手机也能带走收藏的地点和投稿。',liWip:'尚未完成。现在点击不会发送到任何地方，只在本机内运作。',liGoogleT:'使用 Google 继续',liOr:'或',liMailL:'电子邮件地址',liMailGoT:'使用邮箱继续',liLater:'稍后',liBad:'不是邮箱地址的格式',liOut:'退出登录',liDone:'已登录（准备中，仅限本机）',liOutDone:'已退出登录',liAcct:'账号',liNo:'未登录',liGo:'登录',liWipReal:'Google 登录是真实的。但还没有保存的地方，所以只留在本机。',liLoad:'正在载入 Google…',liNoNet:'无法连接 Google，请检查网络',liFail:'无法读取登录信息',liReal:'已使用 Google 登录（仅限本机）',areaMore:'等',lblTheme:'界面',thLight:'浅色模式',thDark:'深色模式',swThemeT:'深色界面',swThemeP:'夜间拍摄不刺眼',
   camHintC:'请让整套穿搭都进入画面',camHintP:'让想拍的景色填满画面',
   camAlt:'从照片选择',camFlip:'切换摄像头',
   camNo:'无法使用摄像头。请从照片中选择。',
@@ -1692,6 +1688,7 @@ T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
  o.wSugT='作品';o.wNone='暫時沒有該作品的地點';o.wCount='處';
  o.liTitle='登入'; o.liLead='換手機也能帶走收藏的地點和投稿。'; o.liWip='尚未完成。現在點擊不會傳送到任何地方，只在本機內運作。'; o.liGoogleT='使用 Google 繼續'; o.liOr='或'; o.liMailL='電子郵件地址'; o.liMailGoT='使用信箱繼續'; o.liLater='稍後'; o.liBad='不是信箱地址的格式'; o.liOut='登出'; o.liDone='已登入（準備中，僅限本機）'; o.liOutDone='已登出'; o.liAcct='帳號'; o.liNo='尚未登入'; o.liGo='登入';
  o.liWipReal='Google 登入是真實的。但還沒有儲存的地方，所以只留在本機。'; o.liLoad='正在載入 Google…'; o.liNoNet='無法連線 Google，請檢查網路'; o.liFail='無法讀取登入資訊'; o.liReal='已使用 Google 登入（僅限本機）';
+ o.areaMore='等';
  o.lblTheme='介面';o.thLight='淺色模式';o.thDark='深色模式';
  o.profElse='選擇其他國家';o.profEdit='關於你';o.profNone='未設定';o.profChange='修改';o.profThanks='謝謝';
  o.lblTilt='角度';o.lblHeight='高度';o.lblScene='哪個場景';
@@ -2366,18 +2363,61 @@ function pinEl(i){
   +'</div>';
  return el;
 }
+/* One dot, one spot.
+
+   The count used to be a numeral with a 件 after it and a little pill hanging
+   off the bottom saying 集中 -- which it said even where a single spot sat.
+   Three stacked things to read a number. Now the ring of dots IS the number,
+   and each dot wears the colour its own photo actually has, so the badge says
+   how many and what they look like in one glance.
+
+   Past twelve the ring would crowd, so a second ring starts inside; past
+   twenty-four we show an even sample across the colours rather than lie about
+   one-to-one. Tapping still gives the exact figure. */
+function dotRing(colours){
+ var n=colours.length; if(!n) return '';
+ /* One ring, always. A second inner ring made the badge a different shape
+    rather than a fuller one, so it read as another kind of object every time
+    the zoom crossed the threshold. Here the ring never changes shape: the
+    dots shrink to fit, and a crowd simply becomes a beaded band of colour,
+    which is what "a lot of them" should look like. Nothing is sampled away
+    either -- every spot still gets its own dot. */
+ var rad = 19 + Math.min(9, Math.sqrt(Math.max(0,n-3))*2.2);
+ var gap = (2*Math.PI*rad)/n;              /* arc length available per dot */
+ var d   = Math.max(1.7, Math.min(5.0, gap*0.72));
+ var cen = rad + d/2 + 3;
+ var size= cen*2;
+ var svg='<svg width="'+size.toFixed(1)+'" height="'+size.toFixed(1)
+   +'" viewBox="0 0 '+size.toFixed(1)+' '+size.toFixed(1)+'" aria-hidden="true">'
+   +'<circle cx="'+cen.toFixed(1)+'" cy="'+cen.toFixed(1)+'" r="'+(cen-1).toFixed(1)+'" class="bubdisc"/>';
+ for(var i=0;i<n;i++){
+  var ang=(i/n)*Math.PI*2 - Math.PI/2;
+  svg+='<circle cx="'+(cen+Math.cos(ang)*rad).toFixed(1)
+      +'" cy="'+(cen+Math.sin(ang)*rad).toFixed(1)
+      +'" r="'+(d/2).toFixed(2)+'" fill="'+colours[i]+'" class="bubdot"/>';
+ }
+ return svg+'</svg>';
+}
+/* A merged badge borrows the name of its largest member, so it has to admit
+   that the rest are in there too -- labelling all of Tokyo 渋谷・原宿 is a lie
+   the user would catch the moment they zoomed in. */
+function areaLabel(a){
+ var base=(LANG==='ja'?a.n:a.en);
+ return (a.src && a.src.length>1) ? base+' '+t('areaMore') : base;
+}
 function areaEl(a){
  var el=document.createElement('div');
  el.className='bub'+(a.anime>=2?' anime':'');
  el.setAttribute('data-a',a.n);
- el.innerHTML='<div class="b"><span class="cnt">'+a.idx.length+'</span><s class="unit">'+(LANG==='ja'?'件':'')+'</s>'
-  +'<span class="tier dense">'+t('t_dense')+'</span>'
-  +'<span class="tier watch">'+t('t_watch')+'</span>'
-  +'<span class="tier pop">'+t('t_pop')+'</span>'
-  +'<span class="tier rise">'+t('t_rise')+'</span>'
-  +'<span class="tier gem">'+t('t_gem')+'</span>'
-  +'</div><div class="n">'+esc(LANG==='ja'?a.n:a.en)+'</div>';
+ el.innerHTML='<div class="b"></div><div class="n">'+esc(areaLabel(a))+'</div>';
  return el;
+}
+/* Fill (or refill) a bubble for the spots currently passing the filters. */
+function paintArea(el,a,idxs){
+ var list=allSpots();
+ var colours=idxs.map(function(i){ var s=list[i]; var c=cols(s); return (c&&c[0])||'#8a8f99'; });
+ el.querySelector('.b').innerHTML=dotRing(colours);
+ el.querySelector('.n').textContent=areaLabel(a);
 }
 
 function spotsGeo(){
@@ -2517,9 +2557,9 @@ function setLOD(force){
   o.el.style.display = (m<2)?'':'none';
   o.el.classList.toggle('far',m===0);
   var list=allSpots();
-  var n=o.a.idx.filter(function(i){return passes(list[i])}).length;
-  o.el.querySelector('.cnt').textContent=n;
-  o.el.querySelector('.unit').textContent=(LANG==='ja'?'件':'');
+  var keep=o.a.idx.filter(function(i){return passes(list[i])});
+  var n=keep.length;
+  paintArea(o.el,o.a,keep);
   var tier=areaTier(o.a,n);
   ['dense','watch','pop','rise','gem'].forEach(function(k){o.el.classList.toggle('t-'+k,tier===k)});
   if(n===0) o.el.style.display='none';
@@ -2544,15 +2584,71 @@ function rebuildPins(){
  });
  setLOD(true);
 }
+/* Zoom-driven grouping.
+
+   The eight areas were fixed lists keyed on a name, so pulling back just made
+   the same eight badges sit on top of each other. Here the grouping follows
+   the zoom: two areas merge once they would land within a bubble's width of
+   each other on screen, and split again on the way in. The threshold is a
+   ground distance derived from the zoom, not a pixel measured during the pan,
+   so panning never re-groups anything and the badges stay put. */
+function mergeKm(z){
+ /* metres per pixel at Tokyo's latitude, times the width we refuse to overlap */
+ var mpp=156543.03392*Math.cos(35.66*Math.PI/180)/Math.pow(2,z);
+ return (mpp*96)/1000;
+}
+function clusterAreas(z){
+ var g=AREA.map(function(a){
+  return {n:a.n,en:a.en,ll:[a.ll[0],a.ll[1]],idx:a.idx.slice(),
+          anime:a.anime,sv:a.sv,vw:a.vw,rt:a.rt,up:a.up,riseRate:a.riseRate,
+          lead:a.idx.length,src:[a]};
+ });
+ var lim=mergeKm(z), moved=true;
+ while(moved && g.length>1){
+  moved=false;
+  outer:
+  for(var i=0;i<g.length;i++){
+   for(var j=i+1;j<g.length;j++){
+    if(hav(g[i].ll,g[j].ll)>lim) continue;
+    /* the bigger member lends the pair its name -- a cluster with no label
+       is worse than one named after the place most of it is in */
+    var big = g[j].lead>g[i].lead ? g[j] : g[i];
+    var a=g[i], b=g[j], na=a.idx.length, nb=b.idx.length;
+    a.ll=[(a.ll[0]*na+b.ll[0]*nb)/(na+nb),(a.ll[1]*na+b.ll[1]*nb)/(na+nb)];
+    a.idx=a.idx.concat(b.idx);
+    a.anime+=b.anime; a.sv+=b.sv; a.vw+=b.vw; a.rt+=b.rt; a.up+=b.up;
+    a.n=big.n; a.en=big.en; a.lead=Math.max(a.lead,b.lead);
+    a.src=a.src.concat(b.src);
+    a.riseRate=Math.min(1,a.up/(a.idx.length*1.15));
+    g.splice(j,1); moved=true; break outer;
+   }
+  }
+ }
+ return g;
+}
+
+var clusterSig="";
 function rebuildAreas(){
  areaMk.forEach(function(o){ try{o.mk.remove()}catch(e){} });
  areaMk=[];
  buildAreas();
- AREA.forEach(function(a){
+ var z=map?map.getZoom():12;
+ var g=clusterAreas(z);
+ clusterSig=g.map(function(a){return a.n+':'+a.idx.length}).join('|');
+ g.forEach(function(a){
   var el=areaEl(a);
   var mk=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(a.ll).addTo(map);
   areaMk.push({a:a,el:el,mk:mk});
  });
+}
+/* Re-group only when the zoom actually changes the answer. */
+function reclusterIfNeeded(){
+ if(!map) return false;
+ var g=clusterAreas(map.getZoom());
+ var sig=g.map(function(a){return a.n+':'+a.idx.length}).join('|');
+ if(sig===clusterSig) return false;
+ rebuildAreas();
+ return true;
 }
 
 var sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');
@@ -2574,7 +2670,9 @@ function initMap(){
   new maplibregl.Marker({element:meEl}).setLngLat(ME).addTo(map);
   map.on('load',function(){addCustom();setLOD(true);});
   map.on('styledata',function(){addCustom();});
-  map.on('zoom',function(){setLOD(false)});
+  /* Re-group on the way in and out; reclusterIfNeeded is a no-op unless the
+     zoom genuinely changes which areas belong together, so a pan costs nothing. */
+  map.on('zoom',function(){ if(reclusterIfNeeded()) setLOD(true); else setLOD(false); });
   map.on('moveend',function(){loadPinPhotos()});
   setTimeout(function(){setLOD(true)},500);
  }catch(e){
