@@ -491,6 +491,28 @@ body[data-theme="light"] .note{text-shadow:0 1px 2px rgba(255,255,255,.7)}
   transition:transform .2s,background .2s}
 .sw.on{background:var(--inv-bg);border-color:var(--inv-bg)}
 .sw.on i{transform:translateX(18px);background:var(--inv-tx)}
+/* login — a real-looking screen with nothing behind it yet, which is exactly
+   why the wip line is not optional. */
+.prof{cursor:pointer}
+.profgo{margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--tx3);
+  border-top:2px solid var(--tx3);transform:rotate(45deg);opacity:.8}
+.li-pad{padding-top:18px}
+.li-wip{margin:14px 0 20px;padding:11px 13px;border-radius:12px;font-size:11.5px;line-height:1.6;
+  background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--gold);color:var(--tx2)}
+.li-g{display:flex;align-items:center;justify-content:center;gap:11px;height:52px;cursor:pointer;
+  background:#fff;border:1px solid #dadce0;border-radius:26px;
+  font-size:14.5px;font-weight:600;color:#1f1f1f;letter-spacing:.01em}
+.li-g:active{background:#f4f4f4}
+.li-g svg{width:19px;height:19px;flex:none}
+.li-or{display:flex;align-items:center;gap:12px;margin:20px 0}
+.li-or i{flex:1;height:1px;background:var(--line)}
+.li-or span{font-size:11px;color:var(--tx3);font-weight:600}
+.li-err{min-height:15px;margin:5px 2px 0;font-size:11.5px;color:var(--rise-tx);font-weight:600}
+.li-acct{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;margin-top:10px}
+.li-acct strong{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--tx);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-acct em{font-style:normal;font-size:11.5px;color:var(--rise-tx);font-weight:650;cursor:pointer;flex:none}
 .wsug{display:none;padding:14px 18px 4px}
 .wsug.on{display:block}
 .wsug>b{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
@@ -631,7 +653,9 @@ body.nomap .themebtn{display:none}
 .pk.on .ck svg{opacity:1}
 .onb .start{height:54px;border-radius:18px;background:var(--inv-bg);color:var(--inv-tx);display:flex;
   align-items:center;justify-content:center;font-size:16px;font-weight:700;margin-top:22px;cursor:pointer}
-.onb .skip{text-align:center;font-size:12px;color:var(--tx3);margin-top:16px;cursor:pointer}
+/* the quiet way out, wherever it appears -- it was scoped to .onb, so the
+   same element rendered bare and left-aligned on the sign-in screen. */
+.onb .skip,.ov .skip{text-align:center;font-size:12px;color:var(--tx3);margin-top:16px;cursor:pointer}
 .onb .langtop{display:flex;gap:6px;padding:calc(16px + env(safe-area-inset-top,0px)) 22px 0;overflow-x:auto;scrollbar-width:none}
 .onb .langtop::-webkit-scrollbar{display:none}
 .onb .langtop span{flex:none;font-size:12px;font-weight:600;color:var(--tx3);padding:6px 10px;border-radius:999px;
@@ -872,17 +896,21 @@ body.nomap .themebtn{display:none}
     <div class="pad">
       <div class="safe-t"></div>
       <h1 class="h1" id="myH1">マイページ</h1>
-      <div class="prof">
+      <div class="prof" id="myProf" role="button">
         <div class="av"><b id="avInit">G</b></div>
         <div>
           <h3 id="myName">Guest</h3>
           <p id="myPts">貢献ポイント 0 ・ 投稿 0件</p>
         </div>
+        <div class="profgo" id="myProfGo"></div>
       </div>
       <div class="badges" id="myBadges"></div>
 
       <p class="label" id="lblMode">入口</p>
       <div class="modegrid" id="modeGrid"></div>
+
+      <p class="label" id="acctRowL">アカウント</p>
+      <div class="li-acct" id="acctRow" role="button"></div>
 
       <p class="label" id="pfRowL">あなたのこと</p>
       <div class="pf-row" id="pfRow" role="button">
@@ -945,6 +973,40 @@ body.nomap .themebtn{display:none}
     <div class="wsug" id="sWorks"></div>
     <div class="list" id="sResults"></div>
   </div>
+</div>
+
+<!-- ============ LOGIN OVERLAY (not wired to any service yet) ============ -->
+<div class="ov" id="loginOv">
+  <div class="ovtop">
+    <div class="safe-t"></div>
+    <div style="display:flex;align-items:center;gap:11px">
+      <div style="flex:1;font-size:16px;font-weight:650" id="liTitle">ログイン</div>
+      <div class="ovcancel" id="liCancel">閉じる</div>
+    </div>
+  </div>
+  <div class="scroll"><div class="pad li-pad">
+    <p class="lead" id="liLead"></p>
+    <!-- The one line that stops a tester thinking this reached Google. -->
+    <div class="li-wip" id="liWip"></div>
+
+    <div class="li-g" id="liGoogle">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <span id="liGoogleT"></span>
+    </div>
+
+    <div class="li-or"><i></i><span id="liOr"></span><i></i></div>
+
+    <div class="field"><label id="liMailL"></label>
+      <input id="liMail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div>
+    <p class="li-err" id="liErr"></p>
+    <div class="btn pri" id="liMailGo"><span id="liMailGoT"></span></div>
+    <div class="skip" id="liLater"></div>
+  </div></div>
 </div>
 
 <!-- ============ POST OVERLAY ============ -->
@@ -1122,7 +1184,7 @@ var T={
   swPhotoT:'寄ると写真ピンに変える',swPhotoP:'ズーム16以上で、ピンの中が写真になります',
   swPopT:'人気指標を解禁する',swPopP:'いまは封印中。データが溜まった状態を模擬します（実データではありません）',
   swSeaT:'季節のバッジを出す',swSeaP:'今の月に見頃のスポットに印を付けます',
-  wSugT:'作品',wNone:'その作品の場所はまだありません',wCount:'件',lblTheme:'画面',thLight:'ライトモード',thDark:'ダークモード',swThemeT:'暗い画面にする',swThemeP:'夜の撮影でまぶしくないように',
+  wSugT:'作品',wNone:'その作品の場所はまだありません',wCount:'件',liTitle:'ログイン',liLead:'保存した場所や投稿を、機種を変えても持っていけます。',liWip:'準備中です。いまは押してもどこにも送っていません。この端末の中だけで動いています。',liGoogleT:'Google で続行',liOr:'または',liMailL:'メールアドレス',liMailGoT:'メールで続ける',liLater:'あとで',liBad:'メールアドレスの形になっていません',liOut:'ログアウト',liDone:'ログインしました（準備中のため端末内だけ）',liOutDone:'ログアウトしました',liAcct:'アカウント',liNo:'ログインしていません',liGo:'ログイン',lblTheme:'画面',thLight:'ライトモード',thDark:'ダークモード',swThemeT:'暗い画面にする',swThemeP:'夜の撮影でまぶしくないように',
   camHintC:'服全体が入るように撮ってください',camHintP:'撮りたい景色を画面いっぱいに',
   camAlt:'写真から選ぶ',camFlip:'カメラ切替',
   camNo:'カメラを使えませんでした。写真から選んでください。',
@@ -1253,7 +1315,7 @@ var T={
   swPhotoT:'Photo pins when zoomed in',swPhotoP:'From zoom 16, the pin shows the photo',
   swPopT:'Unlock popularity',swPopP:'Sealed for now. This simulates a state with enough data (not real figures)',
   swSeaT:'Seasonal badges',swSeaP:'Marks spots at their best this month',
-  wSugT:'Works',wNone:'No spots for that work yet',wCount:'spots',lblTheme:'Appearance',thLight:'Light',thDark:'Dark',swThemeT:'Dark screen',swThemeP:'Easier on the eyes when shooting at night',
+  wSugT:'Works',wNone:'No spots for that work yet',wCount:'spots',liTitle:'Sign in',liLead:'Keep your saved spots and posts when you change phones.',liWip:'Not finished yet. Pressing this sends nothing anywhere. It only works inside this device.',liGoogleT:'Continue with Google',liOr:'or',liMailL:'Email address',liMailGoT:'Continue with email',liLater:'Later',liBad:'That is not an email address',liOut:'Sign out',liDone:'Signed in (device only, for now)',liOutDone:'Signed out',liAcct:'Account',liNo:'Not signed in',liGo:'Sign in',lblTheme:'Appearance',thLight:'Light',thDark:'Dark',swThemeT:'Dark screen',swThemeP:'Easier on the eyes when shooting at night',
   camHintC:'Fit your whole outfit in frame',camHintP:'Fill the frame with the view',
   camAlt:'From photos',camFlip:'Flip',
   camNo:'Could not use the camera. Pick a photo instead.',
@@ -1384,7 +1446,7 @@ var T={
   swPhotoT:'확대하면 사진 핀',swPhotoP:'줌 16 이상에서 핀 안이 사진이 됩니다',
   swPopT:'인기 지표 해제',swPopP:'지금은 봉인 중. 데이터가 쌓인 상태를 모의합니다（실제 수치 아님）',
   swSeaT:'계절 배지 표시',swSeaP:'이번 달이 제철인 스폿에 표시',
-  wSugT:'작품',wNone:'아직 해당 작품의 장소가 없습니다',wCount:'곳',lblTheme:'화면',thLight:'라이트 모드',thDark:'다크 모드',swThemeT:'어두운 화면',swThemeP:'야간 촬영 시 눈부시지 않게',
+  wSugT:'작품',wNone:'아직 해당 작품의 장소가 없습니다',wCount:'곳',liTitle:'로그인',liLead:'저장한 장소와 게시물을 기기를 바꿔도 가져갈 수 있습니다.',liWip:'준비 중입니다. 지금 눌러도 아무 데도 전송되지 않습니다. 이 기기 안에서만 작동합니다.',liGoogleT:'Google로 계속하기',liOr:'또는',liMailL:'이메일 주소',liMailGoT:'이메일로 계속하기',liLater:'나중에',liBad:'이메일 주소 형식이 아닙니다',liOut:'로그아웃',liDone:'로그인했습니다 (준비 중이라 기기 안에만)',liOutDone:'로그아웃했습니다',liAcct:'계정',liNo:'로그인하지 않았습니다',liGo:'로그인',lblTheme:'화면',thLight:'라이트 모드',thDark:'다크 모드',swThemeT:'어두운 화면',swThemeP:'야간 촬영 시 눈부시지 않게',
   camHintC:'옷 전체가 들어가도록 찍어 주세요',camHintP:'담고 싶은 풍경을 화면에 가득',
   camAlt:'사진에서 선택',camFlip:'카메라 전환',
   camNo:'카메라를 사용할 수 없습니다. 사진에서 선택해 주세요.',
@@ -1506,7 +1568,7 @@ var T={
   swPhotoT:'放大后变照片图钉',swPhotoP:'缩放16以上，图钉内变成照片',
   swPopT:'解锁人气指标',swPopP:'目前封存。模拟数据充足后的状态（非真实数字）',
   swSeaT:'显示季节徽章',swSeaP:'标记本月正当季的地点',
-  wSugT:'作品',wNone:'暂时没有该作品的地点',wCount:'处',lblTheme:'界面',thLight:'浅色模式',thDark:'深色模式',swThemeT:'深色界面',swThemeP:'夜间拍摄不刺眼',
+  wSugT:'作品',wNone:'暂时没有该作品的地点',wCount:'处',liTitle:'登录',liLead:'换手机也能带走收藏的地点和投稿。',liWip:'尚未完成。现在点击不会发送到任何地方，只在本机内运作。',liGoogleT:'使用 Google 继续',liOr:'或',liMailL:'电子邮件地址',liMailGoT:'使用邮箱继续',liLater:'稍后',liBad:'不是邮箱地址的格式',liOut:'退出登录',liDone:'已登录（准备中，仅限本机）',liOutDone:'已退出登录',liAcct:'账号',liNo:'未登录',liGo:'登录',lblTheme:'界面',thLight:'浅色模式',thDark:'深色模式',swThemeT:'深色界面',swThemeP:'夜间拍摄不刺眼',
   camHintC:'请让整套穿搭都进入画面',camHintP:'让想拍的景色填满画面',
   camAlt:'从照片选择',camFlip:'切换摄像头',
   camNo:'无法使用摄像头。请从照片中选择。',
@@ -1624,6 +1686,7 @@ T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
  o.profLocal='目前只儲存在本機。沒有傳送到任何地方。';
  o.p1Lead='請選擇拍攝的照片。我們會自動尋找拍攝地點。';o.pExifFound='已從照片讀取拍攝位置。影像中的資訊已刪除';o.pFromPhoto='照片的位置';o.pMoved='已移動';o.p2Lead='已對準照片的位置。如有偏差請移動地圖。';
  o.wSugT='作品';o.wNone='暫時沒有該作品的地點';o.wCount='處';
+ o.liTitle='登入'; o.liLead='換手機也能帶走收藏的地點和投稿。'; o.liWip='尚未完成。現在點擊不會傳送到任何地方，只在本機內運作。'; o.liGoogleT='使用 Google 繼續'; o.liOr='或'; o.liMailL='電子郵件地址'; o.liMailGoT='使用信箱繼續'; o.liLater='稍後'; o.liBad='不是信箱地址的格式'; o.liOut='登出'; o.liDone='已登入（準備中，僅限本機）'; o.liOutDone='已登出'; o.liAcct='帳號'; o.liNo='尚未登入'; o.liGo='登入';
  o.lblTheme='介面';o.thLight='淺色模式';o.thDark='深色模式';
  o.profElse='選擇其他國家';o.profEdit='關於你';o.profNone='未設定';o.profChange='修改';o.profThanks='謝謝';
  o.lblTilt='角度';o.lblHeight='高度';o.lblScene='哪個場景';
@@ -2577,6 +2640,8 @@ function applyI18N(){
  setHtml('onbTitle',t('onbTitle')); setTx('onbLead',t('onbLead'));
  setTx('onbStart',t('onbStart')); setTx('onbSkip',t('onbSkip'));
  if(typeof renderProfRow==='function') renderProfRow();
+ if(typeof renderAcctRow==='function') renderAcctRow();
+ if(typeof buildLogin==='function'&&$('loginOv').classList.contains('on')) buildLogin();
  if(typeof buildProf==='function'&&$('prof').classList.contains('on')) buildProf();
  setTx('lblDate',t('lblDate'));
  buildChips(); buildWChips(); buildOnbPicks(); buildModeGrid(); buildLangGrid(); buildHue();
@@ -2947,12 +3012,81 @@ function renderBadges(){
  if(coordPal) b.push('<span class="bg n">'+(LANG==='ja'?'色の目':'Colour eye')+'</span>');
  if(SAVED.length>=3) b.push('<span class="bg n">'+(LANG==='ja'?'コース作成者':'Course maker')+'</span>');
  $('myBadges').innerHTML=b.join('');
- setTx('myName','Guest');            /* one word in every language */
+ setTx('myName',(typeof ACCT!=='undefined'&&ACCT&&ACCT.name)?ACCT.name:'Guest');
  setTx('myPts',(LANG==='ja'
    ? '貢献ポイント '+POINTS+' ・ 投稿 '+np+'件 ・ 現地報告 '+nf+'件'
    : POINTS+' points ・ '+np+' posts ・ '+nf+' reports'));
- $('avInit').textContent='G';
+ $('avInit').textContent=(typeof ACCT!=='undefined'&&ACCT)?acctInitial(ACCT):'G';
 }
+/* =========================================================================
+   SIGN-IN  --  the screen exists, the service behind it does not
+
+   Nothing here talks to Google or to any server. It stores a name on this
+   device so we can see what the signed-in app looks like before the real
+   thing is wired up. The screen says so, in every language, because a
+   button that looks exactly like Google's and quietly does nothing is how
+   someone ends up typing a real password into a mock.
+   ========================================================================= */
+var ACCT=null;
+try{ ACCT=JSON.parse(localStorage.getItem('iromap:acct')||'null'); }catch(e){ ACCT=null; }
+
+function acctInitial(a){
+ var n=(a&&(a.name||a.email))||'G';
+ var c=n.trim().charAt(0);
+ return (c||'G').toUpperCase();
+}
+function setAcct(a){
+ ACCT=a;
+ try{
+  if(a) localStorage.setItem('iromap:acct',JSON.stringify(a));
+  else localStorage.removeItem('iromap:acct');
+ }catch(e){}
+ renderBadges(); renderAcctRow();
+}
+function openLogin(){
+ buildLogin();
+ $('liErr').textContent='';
+ $('liMail').value=(ACCT&&ACCT.email)||'';
+ $('loginOv').classList.add('on');
+}
+function buildLogin(){
+ setTx('liTitle',t('liTitle')); setTx('liLead',t('liLead')); setTx('liWip',t('liWip'));
+ setTx('liGoogleT',t('liGoogleT')); setTx('liOr',t('liOr'));
+ setTx('liMailL',t('liMailL')); setTx('liMailGoT',t('liMailGoT'));
+ setTx('liLater',t('liLater'));
+ setTx('liCancel',LANG==='ja'?'閉じる':(LANG==='en'?'Close':t('pCancel')));
+}
+/* The row on My Page: who you are, and the way out. */
+function renderAcctRow(){
+ var row=$('acctRow'); if(!row) return;
+ setTx('acctRowL',t('liAcct'));
+ if(ACCT){
+  row.innerHTML='<strong>'+esc(ACCT.email||ACCT.name)+'</strong><em id="liOutBtn">'+esc(t('liOut'))+'</em>';
+ }else{
+  row.innerHTML='<strong>'+esc(t('liNo'))+'</strong><em id="liInBtn">'+esc(t('liGo'))+'</em>';
+ }
+}
+$('myProf')&&$('myProf').addEventListener('click',openLogin);
+$('liCancel').addEventListener('click',function(){ $('loginOv').classList.remove('on'); });
+$('liLater').addEventListener('click',function(){ $('loginOv').classList.remove('on'); });
+$('liGoogle').addEventListener('click',function(){
+ /* a stand-in identity, obviously a test one */
+ setAcct({via:'google',name:'Test User',email:'test.user@example.com',at:Date.now()});
+ $('loginOv').classList.remove('on'); buzz(12); toast(t('liDone'));
+});
+$('liMailGo').addEventListener('click',function(){
+ var v=$('liMail').value.trim();
+ /* one @ with something either side and a dot in the domain -- enough to catch typos */
+ if(!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v)){ $('liErr').textContent=t('liBad'); buzz(20); return; }
+ $('liErr').textContent='';
+ setAcct({via:'email',name:v.split('@')[0],email:v,at:Date.now()});
+ $('loginOv').classList.remove('on'); buzz(12); toast(t('liDone'));
+});
+$('acctRow')&&$('acctRow').addEventListener('click',function(e){
+ if(e.target.id==='liOutBtn'){ setAcct(null); buzz(8); toast(t('liOutDone')); return; }
+ openLogin();
+});
+
 function renderPending(){
  if(!POSTS.length){ $('pendList').innerHTML='<div class="empty" style="padding:24px 0">'+esc(t('noPost'))+'</div>'; return; }
  $('pendList').innerHTML=POSTS.map(function(p,n){
