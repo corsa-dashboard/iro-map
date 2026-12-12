@@ -507,6 +507,40 @@ body[data-theme="light"] .note{text-shadow:0 1px 2px rgba(255,255,255,.7)}
 .li-or i{flex:1;height:1px;background:var(--line)}
 .li-or span{font-size:11px;color:var(--tx3);font-weight:600}
 .li-err{min-height:15px;margin:5px 2px 0;font-size:11.5px;color:var(--rise-tx);font-weight:600}
+/* The survey button, first thing on My page. It has to earn that spot, so
+   it is a filled card rather than another grey list row -- but it stays in
+   the app's own palette instead of shouting in a colour nothing else uses.
+   Hidden outright until a form address is set: a button that opens nothing
+   is worse than no button. */
+.fb-cta{display:none;position:relative;overflow:hidden;width:100%;
+  align-items:center;gap:13px;margin:4px 0 2px;padding:15px 16px;
+  border-radius:18px;cursor:pointer;text-align:left;
+  border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--gold) 20%,var(--panel2)) 0%,
+    var(--panel2) 58%,
+    color-mix(in srgb,var(--gold) 9%,var(--panel2)) 100%);
+  box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);
+  transition:transform .14s ease,box-shadow .14s ease}
+.fb-cta.on{display:flex}
+.fb-cta:active{transform:scale(.978);box-shadow:0 3px 12px rgba(0,0,0,.3)}
+/* a slow sheen so the card reads as the live thing on the page */
+.fb-glow{position:absolute;top:-55%;left:-30%;width:52%;height:210%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.1),transparent);
+  transform:rotate(14deg);animation:fbSheen 5.6s ease-in-out infinite}
+@keyframes fbSheen{0%,62%{left:-40%}100%{left:125%}}
+@media(prefers-reduced-motion:reduce){.fb-glow{animation:none;opacity:0}}
+.fb-ic{position:relative;flex:none;width:38px;height:38px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--gold);color:#2A1D05;
+  box-shadow:0 3px 10px color-mix(in srgb,var(--gold) 38%,transparent)}
+.fb-ic svg{width:21px;height:21px}
+.fb-tx{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.fb-tx strong{font-size:14.5px;font-weight:700;color:var(--tx);letter-spacing:-.01em}
+.fb-tx span{font-size:11.5px;color:var(--tx2)}
+.fb-go{position:relative;flex:none;width:9px;height:9px;
+  border-right:2.2px solid var(--gold);border-top:2.2px solid var(--gold);
+  transform:rotate(45deg);opacity:.95}
 .li-acct{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);
   border-radius:14px;padding:12px 14px;margin-top:10px}
 .li-acct strong{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--tx);
@@ -895,6 +929,28 @@ body.nomap .themebtn{display:none}
     <div class="pad">
       <div class="safe-t"></div>
       <h1 class="h1" id="myH1">マイページ</h1>
+
+      <!-- Top of My page, so it is the first thing anyone sees here. Hidden
+           entirely until a form address is set: a button that opens nothing
+           is worse than no button. -->
+      <button class="fb-cta" id="fbRow" type="button">
+        <span class="fb-glow" aria-hidden="true"></span>
+        <span class="fb-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.8-.8L3 20.5l1.4-4.1A8.3 8.3 0 0 1 3.6 12a8.4 8.4 0 0 1 8.4-8.4h.5A8.4 8.4 0 0 1 21 11.5z"/>
+            <circle cx="8.6" cy="11.8" r="1.05" fill="currentColor" stroke="none"/>
+            <circle cx="12"  cy="11.8" r="1.05" fill="currentColor" stroke="none"/>
+            <circle cx="15.4" cy="11.8" r="1.05" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="fb-tx">
+          <strong id="fbRowT">アンケートに答える</strong>
+          <span id="fbRowS">2分・名前もメールも不要</span>
+        </span>
+        <span class="fb-go" aria-hidden="true"></span>
+      </button>
+
       <div class="prof" id="myProf" role="button">
         <div class="av"><b id="avInit">G</b></div>
         <div>
@@ -1184,7 +1240,7 @@ var T={
   swPhotoT:'寄ると写真ピンに変える',swPhotoP:'ズーム16以上で、ピンの中が写真になります',
   swPopT:'人気指標を解禁する',swPopP:'いまは封印中。データが溜まった状態を模擬します（実データではありません）',
   swSeaT:'季節のバッジを出す',swSeaP:'今の月に見頃のスポットに印を付けます',
-  wSugT:'作品',wNone:'その作品の場所はまだありません',wCount:'件',liTitle:'ログイン',liLead:'保存した場所や投稿を、機種を変えても持っていけます。',liWip:'準備中です。いまは押してもどこにも送っていません。この端末の中だけで動いています。',liGoogleT:'Google で続行',liOr:'または',liMailL:'メールアドレス',liMailGoT:'メールで続ける',liLater:'あとで',liBad:'メールアドレスの形になっていません',liOut:'ログアウト',liDone:'ログインしました（準備中のため端末内だけ）',liOutDone:'ログアウトしました',liAcct:'アカウント',liNo:'ログインしていません',liGo:'ログイン',liWipReal:'Googleログインは本物です。ただし保存先がまだないので、この端末の中だけに残ります。',liLoad:'Google を読み込んでいます…',liNoNet:'Google に繋がりませんでした。通信を確認してください',liFail:'ログイン情報を読み取れませんでした',liReal:'Google でログインしました（端末内のみ）',areaMore:'ほか',lblTheme:'画面',thLight:'ライトモード',thDark:'ダークモード',swThemeT:'暗い画面にする',swThemeP:'夜の撮影でまぶしくないように',
+  wSugT:'作品',wNone:'その作品の場所はまだありません',wCount:'件',liTitle:'ログイン',liLead:'保存した場所や投稿を、機種を変えても持っていけます。',liWip:'準備中です。いまは押してもどこにも送っていません。この端末の中だけで動いています。',liGoogleT:'Google で続行',liOr:'または',liMailL:'メールアドレス',liMailGoT:'メールで続ける',liLater:'あとで',liBad:'メールアドレスの形になっていません',liOut:'ログアウト',liDone:'ログインしました（準備中のため端末内だけ）',liOutDone:'ログアウトしました',liAcct:'アカウント',liNo:'ログインしていません',liGo:'ログイン',liWipReal:'Googleログインは本物です。ただし保存先がまだないので、この端末の中だけに残ります。',liLoad:'Google を読み込んでいます…',liNoNet:'Google に繋がりませんでした。通信を確認してください',liFail:'ログイン情報を読み取れませんでした',liReal:'Google でログインしました（端末内のみ）',areaMore:'ほか',fbRowL:'意見を聞かせてください',fbRowT:'アンケートに答える',fbRowS:'2分・名前もメールも不要',lblTheme:'画面',thLight:'ライトモード',thDark:'ダークモード',swThemeT:'暗い画面にする',swThemeP:'夜の撮影でまぶしくないように',
   camHintC:'服全体が入るように撮ってください',camHintP:'撮りたい景色を画面いっぱいに',
   camAlt:'写真から選ぶ',camFlip:'カメラ切替',
   camNo:'カメラを使えませんでした。写真から選んでください。',
@@ -1315,7 +1371,7 @@ var T={
   swPhotoT:'Photo pins when zoomed in',swPhotoP:'From zoom 16, the pin shows the photo',
   swPopT:'Unlock popularity',swPopP:'Sealed for now. This simulates a state with enough data (not real figures)',
   swSeaT:'Seasonal badges',swSeaP:'Marks spots at their best this month',
-  wSugT:'Works',wNone:'No spots for that work yet',wCount:'spots',liTitle:'Sign in',liLead:'Keep your saved spots and posts when you change phones.',liWip:'Not finished yet. Pressing this sends nothing anywhere. It only works inside this device.',liGoogleT:'Continue with Google',liOr:'or',liMailL:'Email address',liMailGoT:'Continue with email',liLater:'Later',liBad:'That is not an email address',liOut:'Sign out',liDone:'Signed in (device only, for now)',liOutDone:'Signed out',liAcct:'Account',liNo:'Not signed in',liGo:'Sign in',liWipReal:'This Google sign-in is real. There is nowhere to store it yet, so it stays on this device.',liLoad:'Loading Google…',liNoNet:'Could not reach Google. Check your connection',liFail:'Could not read the sign-in details',liReal:'Signed in with Google (this device only)',areaMore:'& more',lblTheme:'Appearance',thLight:'Light',thDark:'Dark',swThemeT:'Dark screen',swThemeP:'Easier on the eyes when shooting at night',
+  wSugT:'Works',wNone:'No spots for that work yet',wCount:'spots',liTitle:'Sign in',liLead:'Keep your saved spots and posts when you change phones.',liWip:'Not finished yet. Pressing this sends nothing anywhere. It only works inside this device.',liGoogleT:'Continue with Google',liOr:'or',liMailL:'Email address',liMailGoT:'Continue with email',liLater:'Later',liBad:'That is not an email address',liOut:'Sign out',liDone:'Signed in (device only, for now)',liOutDone:'Signed out',liAcct:'Account',liNo:'Not signed in',liGo:'Sign in',liWipReal:'This Google sign-in is real. There is nowhere to store it yet, so it stays on this device.',liLoad:'Loading Google…',liNoNet:'Could not reach Google. Check your connection',liFail:'Could not read the sign-in details',liReal:'Signed in with Google (this device only)',areaMore:'& more',fbRowL:'Tell us what you think',fbRowT:'Answer a few questions',fbRowS:'2 minutes, no name or email',lblTheme:'Appearance',thLight:'Light',thDark:'Dark',swThemeT:'Dark screen',swThemeP:'Easier on the eyes when shooting at night',
   camHintC:'Fit your whole outfit in frame',camHintP:'Fill the frame with the view',
   camAlt:'From photos',camFlip:'Flip',
   camNo:'Could not use the camera. Pick a photo instead.',
@@ -1446,7 +1502,7 @@ var T={
   swPhotoT:'확대하면 사진 핀',swPhotoP:'줌 16 이상에서 핀 안이 사진이 됩니다',
   swPopT:'인기 지표 해제',swPopP:'지금은 봉인 중. 데이터가 쌓인 상태를 모의합니다（실제 수치 아님）',
   swSeaT:'계절 배지 표시',swSeaP:'이번 달이 제철인 스폿에 표시',
-  wSugT:'작품',wNone:'아직 해당 작품의 장소가 없습니다',wCount:'곳',liTitle:'로그인',liLead:'저장한 장소와 게시물을 기기를 바꿔도 가져갈 수 있습니다.',liWip:'준비 중입니다. 지금 눌러도 아무 데도 전송되지 않습니다. 이 기기 안에서만 작동합니다.',liGoogleT:'Google로 계속하기',liOr:'또는',liMailL:'이메일 주소',liMailGoT:'이메일로 계속하기',liLater:'나중에',liBad:'이메일 주소 형식이 아닙니다',liOut:'로그아웃',liDone:'로그인했습니다 (준비 중이라 기기 안에만)',liOutDone:'로그아웃했습니다',liAcct:'계정',liNo:'로그인하지 않았습니다',liGo:'로그인',liWipReal:'Google 로그인은 진짜입니다. 다만 저장할 곳이 아직 없어 이 기기 안에만 남습니다.',liLoad:'Google을 불러오는 중…',liNoNet:'Google에 연결하지 못했습니다. 통신을 확인해 주세요',liFail:'로그인 정보를 읽지 못했습니다',liReal:'Google로 로그인했습니다 (이 기기 안에만)',areaMore:'외',lblTheme:'화면',thLight:'라이트 모드',thDark:'다크 모드',swThemeT:'어두운 화면',swThemeP:'야간 촬영 시 눈부시지 않게',
+  wSugT:'작품',wNone:'아직 해당 작품의 장소가 없습니다',wCount:'곳',liTitle:'로그인',liLead:'저장한 장소와 게시물을 기기를 바꿔도 가져갈 수 있습니다.',liWip:'준비 중입니다. 지금 눌러도 아무 데도 전송되지 않습니다. 이 기기 안에서만 작동합니다.',liGoogleT:'Google로 계속하기',liOr:'또는',liMailL:'이메일 주소',liMailGoT:'이메일로 계속하기',liLater:'나중에',liBad:'이메일 주소 형식이 아닙니다',liOut:'로그아웃',liDone:'로그인했습니다 (준비 중이라 기기 안에만)',liOutDone:'로그아웃했습니다',liAcct:'계정',liNo:'로그인하지 않았습니다',liGo:'로그인',liWipReal:'Google 로그인은 진짜입니다. 다만 저장할 곳이 아직 없어 이 기기 안에만 남습니다.',liLoad:'Google을 불러오는 중…',liNoNet:'Google에 연결하지 못했습니다. 통신을 확인해 주세요',liFail:'로그인 정보를 읽지 못했습니다',liReal:'Google로 로그인했습니다 (이 기기 안에만)',areaMore:'외',fbRowL:'의견을 들려주세요',fbRowT:'설문에 답하기',fbRowS:'2분・이름도 메일도 불필요',lblTheme:'화면',thLight:'라이트 모드',thDark:'다크 모드',swThemeT:'어두운 화면',swThemeP:'야간 촬영 시 눈부시지 않게',
   camHintC:'옷 전체가 들어가도록 찍어 주세요',camHintP:'담고 싶은 풍경을 화면에 가득',
   camAlt:'사진에서 선택',camFlip:'카메라 전환',
   camNo:'카메라를 사용할 수 없습니다. 사진에서 선택해 주세요.',
@@ -1568,7 +1624,7 @@ var T={
   swPhotoT:'放大后变照片图钉',swPhotoP:'缩放16以上，图钉内变成照片',
   swPopT:'解锁人气指标',swPopP:'目前封存。模拟数据充足后的状态（非真实数字）',
   swSeaT:'显示季节徽章',swSeaP:'标记本月正当季的地点',
-  wSugT:'作品',wNone:'暂时没有该作品的地点',wCount:'处',liTitle:'登录',liLead:'换手机也能带走收藏的地点和投稿。',liWip:'尚未完成。现在点击不会发送到任何地方，只在本机内运作。',liGoogleT:'使用 Google 继续',liOr:'或',liMailL:'电子邮件地址',liMailGoT:'使用邮箱继续',liLater:'稍后',liBad:'不是邮箱地址的格式',liOut:'退出登录',liDone:'已登录（准备中，仅限本机）',liOutDone:'已退出登录',liAcct:'账号',liNo:'未登录',liGo:'登录',liWipReal:'Google 登录是真实的。但还没有保存的地方，所以只留在本机。',liLoad:'正在载入 Google…',liNoNet:'无法连接 Google，请检查网络',liFail:'无法读取登录信息',liReal:'已使用 Google 登录（仅限本机）',areaMore:'等',lblTheme:'界面',thLight:'浅色模式',thDark:'深色模式',swThemeT:'深色界面',swThemeP:'夜间拍摄不刺眼',
+  wSugT:'作品',wNone:'暂时没有该作品的地点',wCount:'处',liTitle:'登录',liLead:'换手机也能带走收藏的地点和投稿。',liWip:'尚未完成。现在点击不会发送到任何地方，只在本机内运作。',liGoogleT:'使用 Google 继续',liOr:'或',liMailL:'电子邮件地址',liMailGoT:'使用邮箱继续',liLater:'稍后',liBad:'不是邮箱地址的格式',liOut:'退出登录',liDone:'已登录（准备中，仅限本机）',liOutDone:'已退出登录',liAcct:'账号',liNo:'未登录',liGo:'登录',liWipReal:'Google 登录是真实的。但还没有保存的地方，所以只留在本机。',liLoad:'正在载入 Google…',liNoNet:'无法连接 Google，请检查网络',liFail:'无法读取登录信息',liReal:'已使用 Google 登录（仅限本机）',areaMore:'等',fbRowL:'请告诉我们您的想法',fbRowT:'回答问卷',fbRowS:'2分钟・无需姓名和邮箱',lblTheme:'界面',thLight:'浅色模式',thDark:'深色模式',swThemeT:'深色界面',swThemeP:'夜间拍摄不刺眼',
   camHintC:'请让整套穿搭都进入画面',camHintP:'让想拍的景色填满画面',
   camAlt:'从照片选择',camFlip:'切换摄像头',
   camNo:'无法使用摄像头。请从照片中选择。',
@@ -1689,6 +1745,7 @@ T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
  o.liTitle='登入'; o.liLead='換手機也能帶走收藏的地點和投稿。'; o.liWip='尚未完成。現在點擊不會傳送到任何地方，只在本機內運作。'; o.liGoogleT='使用 Google 繼續'; o.liOr='或'; o.liMailL='電子郵件地址'; o.liMailGoT='使用信箱繼續'; o.liLater='稍後'; o.liBad='不是信箱地址的格式'; o.liOut='登出'; o.liDone='已登入（準備中，僅限本機）'; o.liOutDone='已登出'; o.liAcct='帳號'; o.liNo='尚未登入'; o.liGo='登入';
  o.liWipReal='Google 登入是真實的。但還沒有儲存的地方，所以只留在本機。'; o.liLoad='正在載入 Google…'; o.liNoNet='無法連線 Google，請檢查網路'; o.liFail='無法讀取登入資訊'; o.liReal='已使用 Google 登入（僅限本機）';
  o.areaMore='等';
+ o.fbRowL='請告訴我們您的想法'; o.fbRowT='回答問卷'; o.fbRowS='2分鐘・無需姓名和信箱';
  o.lblTheme='介面';o.thLight='淺色模式';o.thDark='深色模式';
  o.profElse='選擇其他國家';o.profEdit='關於你';o.profNone='未設定';o.profChange='修改';o.profThanks='謝謝';
  o.lblTilt='角度';o.lblHeight='高度';o.lblScene='哪個場景';
@@ -2382,9 +2439,13 @@ function dotRing(colours){
     dots shrink to fit, and a crowd simply becomes a beaded band of colour,
     which is what "a lot of them" should look like. Nothing is sampled away
     either -- every spot still gets its own dot. */
- var rad = 19 + Math.min(9, Math.sqrt(Math.max(0,n-3))*2.2);
+ /* Dots about twice the old size. For the counts actually on screen most of
+    the time (three to ten) the ring already had room to spare, so raising
+    the ceiling grows them without growing the badge much; a crowd still
+    shrinks to fit rather than spilling. */
+ var rad = 22 + Math.min(16, Math.sqrt(Math.max(0,n-3))*3.2);
  var gap = (2*Math.PI*rad)/n;              /* arc length available per dot */
- var d   = Math.max(1.7, Math.min(5.0, gap*0.72));
+ var d   = Math.max(2.6, Math.min(10.0, gap*0.72));
  var cen = rad + d/2 + 3;
  var size= cen*2;
  var svg='<svg width="'+size.toFixed(1)+'" height="'+size.toFixed(1)
@@ -2744,6 +2805,7 @@ function applyI18N(){
  setTx('onbStart',t('onbStart')); setTx('onbSkip',t('onbSkip'));
  if(typeof renderProfRow==='function') renderProfRow();
  if(typeof renderAcctRow==='function') renderAcctRow();
+ if(typeof renderFbRow==='function') renderFbRow();
  if(typeof buildLogin==='function'&&$('loginOv').classList.contains('on')) buildLogin();
  if(typeof buildProf==='function'&&$('prof').classList.contains('on')) buildProf();
  setTx('lblDate',t('lblDate'));
@@ -3139,6 +3201,23 @@ function renderBadges(){
 var GOOGLE_CLIENT_ID='';
 var GSI_SRC='https://accounts.google.com/gsi/client';
 
+/* Paste the Google Form address here and the survey row appears in My page.
+   Empty means the row is not rendered at all -- no dead button, and nothing
+   is loaded from Google unless someone actually taps it. The form opens in a
+   new tab rather than in a frame: a form embedded inline brings its own
+   styling and its own scrollbar into ours, and makes every visitor load it
+   whether they answer or not. */
+var FORM_URL='';
+
+function formOn(){ return /^https:\/\/\S+$/.test(FORM_URL); }
+function renderFbRow(){
+ var row=$('fbRow'); if(!row) return;
+ var on=formOn();
+ row.classList.toggle('on',on);
+ if(!on) return;
+ setTx('fbRowT',t('fbRowT')); setTx('fbRowS',t('fbRowS'));
+}
+
 var ACCT=null;
 try{ ACCT=JSON.parse(localStorage.getItem('iromap:acct')||'null'); }catch(e){ ACCT=null; }
 
@@ -3219,7 +3298,7 @@ function setAcct(a){
   if(a) localStorage.setItem('iromap:acct',JSON.stringify(a));
   else localStorage.removeItem('iromap:acct');
  }catch(e){}
- renderBadges(); renderAcctRow();
+ renderBadges(); renderAcctRow(); renderFbRow();
 }
 function openLogin(){
  buildLogin();
@@ -3262,6 +3341,12 @@ $('liMailGo').addEventListener('click',function(){
  $('liErr').textContent='';
  setAcct({via:'email',name:v.split('@')[0],email:v,at:Date.now()});
  $('loginOv').classList.remove('on'); buzz(12); toast(t('liDone'));
+});
+$('fbRow')&&$('fbRow').addEventListener('click',function(){
+ if(!formOn()) return;
+ buzz(10);
+ /* noopener so the form's tab cannot reach back into this one */
+ window.open(FORM_URL,'_blank','noopener,noreferrer');
 });
 $('acctRow')&&$('acctRow').addEventListener('click',function(e){
  if(e.target.id==='liOutBtn'){
