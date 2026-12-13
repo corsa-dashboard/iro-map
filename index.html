@@ -3512,6 +3512,29 @@ var GSI_SRC='https://accounts.google.com/gsi/client';
    small-size cut rather than shipping one drawing that falls apart. */
 var LOGO_PAL=["#cd6d80","#b8a45a","#8cb31f","#7cabda","#385bb0","#b18970",
               "#e2dad8","#cc845f","#5f7f43","#db6473","#6989b7","#c3a456"];
+/* The R's leg, as a cut quad rather than a stroked line.
+   A diagonal stroke pushes a sharp corner back towards the stem: it stopped
+   3px short of it and left a hairline crack where the stencil cut belongs.
+   Clipping the quad on the cut's own line makes the gap exactly the gap at
+   every height, and the flat edge it leaves is the flat edge every other
+   part of the letter already has. */
+function legPath(x0,y0,x1,y1,wd,ink,xmin){
+ var dx=x1-x0, dy=y1-y0, L=Math.sqrt(dx*dx+dy*dy);
+ var nx=-dy/L*wd/2, ny=dx/L*wd/2;
+ var pts=[[x0+nx,y0+ny],[x1+nx,y1+ny],[x1-nx,y1-ny],[x0-nx,y0-ny]];
+ if(xmin!=null){
+  var out=[];
+  for(var i=0;i<pts.length;i++){
+   var c=pts[i], n2=pts[(i+1)%pts.length];
+   var ci=c[0]>=xmin, ni=n2[0]>=xmin;
+   if(ci) out.push(c);
+   if(ci!==ni){ var t=(xmin-c[0])/(n2[0]-c[0]); out.push([xmin, c[1]+t*(n2[1]-c[1])]); }
+  }
+  pts=out;
+ }
+ return '<polygon points="'+pts.map(function(q){
+   return q[0].toFixed(2)+','+q[1].toFixed(2); }).join(' ')+'" fill="'+ink+'"/>';
+}
 function iroLogo(H,ink){
  ink=ink||'currentColor';
  var st=H>=40, n=H>=72?12:(H>=40?11:(H>=26?9:8));
@@ -3525,9 +3548,7 @@ function iroLogo(H,ink){
   +'<path d="M '+jx.toFixed(2)+','+hw.toFixed(2)+' L '+bcx.toFixed(2)+','+hw.toFixed(2)
   +' A '+br.toFixed(2)+' '+br.toFixed(2)+' 0 0 1 '+bcx.toFixed(2)+','+bb.toFixed(2)
   +' L '+jx.toFixed(2)+','+bb.toFixed(2)+'" fill="none" stroke="'+ink+'" stroke-width="'+w.toFixed(2)+'"/>'
-  +'<path d="M '+(st?(w+g*0.55):(hw+w*0.25)).toFixed(2)+','+(bb+(st?g:0)).toFixed(2)
-  +' L '+(wR-w*0.30).toFixed(2)+','+H.toFixed(2)+'" fill="none" stroke="'+ink
-  +'" stroke-width="'+w.toFixed(2)+'"/>';
+  +legPath(st?(w+g*0.55):(hw+w*0.25), bb+(st?g:0), wR-w*0.30, H, w, ink, st?(w+g):null);
 
  var wO=H*OS, C=wO/2, RR=(wO-dr*2)/2, oy=(H-wO)/2, O='';
  for(var i=0;i<n;i++){
