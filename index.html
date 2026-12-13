@@ -1487,7 +1487,7 @@ body.routing .maplogo{opacity:0}
    ========================================================================= */
 
 /* ===================== I18N ===================== */
-var LANGS=[{k:'ja',n:'日本語'},{k:'en',n:'English'},{k:'ko',n:'한국어'},{k:'zh',n:'简体'},{k:'zt',n:'繁體'}];
+var LANGS=[{k:'ja',n:'日本語'},{k:'en',n:'English'},{k:'ko',n:'한국어'},{k:'zh',n:'简体'},{k:'zt',n:'繁體'},{k:'es',n:'Español'}];
 var T={
  ja:{search:'場所・作品・気分で探す',all:'すべて',
   m_coord:'コーデ',m_view:'絶景',m_anime:'アニメ',
@@ -1614,11 +1614,11 @@ var T={
   ageU18:'17以下',age18:'18〜24',age25:'25〜34',age35:'35〜44',age45:'45〜54',age55:'55以上',
   profGo:'はじめる',profSkip:'答えずに始める',
   profLocal:'いまは端末の中だけに保存されます。どこにも送っていません。',
-  profElse:'ちがう国を選ぶ',profEdit:'あなたのこと',profNone:'未設定',profChange:'変える',profThanks:'ありがとうございます',
+  profElse:'ちがう国を選ぶ',profEdit:'あなたのこと',profNone:'未設定',profChange:'変える',profThanks:'ありがとうございます',today:'今日',
   dateA:'午後から夕方の定番',dateB:'夜に強いコース',dateC:'午前の静かなコース',
   dateAp:'壁・街歩き・夕景',dateBp:'夜景・ネオン・横丁',dateCp:'自然・レトロ・人が少ない',
   order:'回る順',optim:'近い順に並べ替えました',
-  posted:'あなたの投稿'},
+  posted:'あなたの投稿',close:'閉じる',mapFail:'地図を読み込めませんでした',phName:'例：中目黒 高架下の壁',phNote:'例：夕方の斜光が当たると色が出る',bgExplorer:'開拓者',bgHunter:'スポットハンター',bgReporter:'現地レポーター',bgEye:'色の目',bgCourse:'コース作成者',ptsFmt:'貢献ポイント {p} ・ 投稿 {n}件 ・ 現地報告 {f}件',inSeasonTag:'見頃',hmWhy:'「色から」で服の色を入れると出ます',courseFmt:'コース ({n}か所)',latLng:'緯度経度',modeSw:'{m} に切り替えました',storageFull:'この端末の保存容量がいっぱいです。古い投稿を消すと保存できます。',approvedDemo:'承認しました（デモ）。地図に出ます。',lockedPosts:'承認制です。運営が確認したものだけ地図に出ます。チェックを押すと、承認された状態を試せます（デモ）。',dnoteTx:'ダミーデータ ・ 位置と数値は暫定 ・ 写真 © Wikimedia Commons 投稿者（CC）',sugg:'桜,夜景,ピンクの壁,高架下,展望,横丁,階段,神社'},
 
  en:{search:'Places, works, moods',all:'All',
   m_coord:'Outfit',m_view:'Views',m_anime:'Anime',
@@ -1746,11 +1746,11 @@ var T={
   ageU18:'Under 18',age18:'18\u201324',age25:'25\u201334',age35:'35\u201344',age45:'45\u201354',age55:'55+',
   profGo:'Start',profSkip:'Skip and start',
   profLocal:'This stays on your device for now. Nothing has been sent anywhere.',
-  profElse:'Pick a different country',profEdit:'About you',profNone:'Not set',profChange:'Change',profThanks:'Thank you',
+  profElse:'Pick a different country',profEdit:'About you',profNone:'Not set',profChange:'Change',profThanks:'Thank you',today:'today',
   dateA:'Afternoon into golden hour',dateB:'Strong at night',dateC:'Quiet morning',
   dateAp:'Walls, streets, sunset',dateBp:'Night views, neon, alleys',dateCp:'Nature, old town, few people',
   order:'Order',optim:'Reordered by distance',
-  posted:'Your post'},
+  posted:'Your post',close:'Close',mapFail:'Could not load the map',phName:'e.g. the wall under the Nakameguro viaduct',phNote:'e.g. the colour comes out in low evening light',bgExplorer:'Explorer',bgHunter:'Spot hunter',bgReporter:'Field reporter',bgEye:'Colour eye',bgCourse:'Course maker',ptsFmt:'{p} points ・ {n} posts ・ {f} reports',inSeasonTag:'in season',hmWhy:'Add your outfit colours in the Colour tab',courseFmt:'Course ({n})',latLng:'Lat/Lng',modeSw:'Switched to {m}',storageFull:'This device is out of local storage. Remove an older post to save.',approvedDemo:'Approved (demo). It is on the map now.',lockedPosts:'Posts are reviewed. Only approved spots appear on the map. Tap the check to simulate approval (demo).',dnoteTx:'Sample data — positions and figures are provisional — photos © their Wikimedia Commons authors (CC)',sugg:'sakura,night,pink wall,viaduct,view,alley,stairs,shrine'},
 
  ko:{search:'장소・작품・분위기',all:'전체',m_coord:'코디',m_view:'절경',m_anime:'애니',
   tb1:'지도',tb2:'색으로',tb3:'저장',tb4:'마이',
@@ -1872,7 +1872,7 @@ var T={
   profElse:'다른 나라 선택',profEdit:'당신에 대해',profNone:'미설정',profChange:'변경',profThanks:'감사합니다',
   dateA:'오후에서 노을까지',dateB:'밤에 강한 코스',dateC:'조용한 오전 코스',
   dateAp:'벽・거리・노을',dateBp:'야경・네온・골목',dateCp:'자연・레트로・한적',
-  order:'도는 순서',optim:'가까운 순으로 정렬했습니다',posted:'내 게시물'},
+  order:'도는 순서',optim:'가까운 순으로 정렬했습니다',posted:'내 게시물',close:'닫기',mapFail:'지도를 불러오지 못했습니다',phName:'예: 나카메구로 고가 아래 벽',phNote:'예: 저녁 사광이 들면 색이 살아난다',bgExplorer:'개척자',bgHunter:'스폿 헌터',bgReporter:'현지 리포터',bgEye:'색의 눈',bgCourse:'코스 메이커',ptsFmt:'기여 포인트 {p} ・ 게시물 {n}개 ・ 현지 보고 {f}건',inSeasonTag:'제철',hmWhy:'Colour 탭에서 옷 색을 넣으면 나옵니다',courseFmt:'코스 ({n}곳)',latLng:'위경도',modeSw:'{m}(으)로 전환했습니다',storageFull:'이 기기의 저장 공간이 가득 찼습니다. 오래된 게시물을 지우면 저장됩니다.',approvedDemo:'승인했습니다(데모). 지도에 표시됩니다.',lockedPosts:'승인제입니다. 운영진이 확인한 것만 지도에 표시됩니다. 체크를 누르면 승인된 상태를 시험해 볼 수 있습니다(데모).',dnoteTx:'샘플 데이터 ・ 위치와 수치는 잠정 ・ 사진 © Wikimedia Commons 기여자 (CC)',sugg:'벚꽃,야경,핑크 벽,고가 아래,전망,요코초,계단,신사'},
 
  zh:{search:'地点・作品・心情',all:'全部',m_coord:'穿搭',m_view:'绝景',m_anime:'动漫',
   tb1:'地图',tb2:'按颜色',tb3:'收藏',tb4:'我的',
@@ -1993,7 +1993,8 @@ var T={
   profElse:'选择其他国家',profEdit:'关于你',profNone:'未设置',profChange:'修改',profThanks:'谢谢',
   dateA:'下午到黄昏',dateB:'夜间路线',dateC:'安静的上午',
   dateAp:'墙面・街道・夕景',dateBp:'夜景・霓虹・小巷',dateCp:'自然・复古・人少',
-  order:'顺序',optim:'已按距离排序',posted:'我的投稿'}
+  order:'顺序',optim:'已按距离排序',posted:'我的投稿',close:'关闭',mapFail:'无法加载地图',phName:'例：中目黑高架桥下的墙',phNote:'例：傍晚斜射的阳光下颜色最美',bgExplorer:'开拓者',bgHunter:'地点猎人',bgReporter:'现场记者',bgEye:'色彩之眼',bgCourse:'路线创建者',ptsFmt:'贡献积分 {p} ・ 投稿 {n} ・ 现场报告 {f}',inSeasonTag:'正当季',hmWhy:'在 Colour 页输入衣服颜色后显示',courseFmt:'路线（{n}处）',latLng:'经纬度',modeSw:'已切换到 {m}',storageFull:'本机存储空间已满。删除旧投稿后即可保存。',approvedDemo:'已批准（演示）。已显示在地图上。',lockedPosts:'采用审核制。只有运营确认过的地点才会显示在地图上。点击对勾可试用已批准的状态（演示）。',dnoteTx:'示例数据 ・ 位置与数值为暂定 ・ 照片 © Wikimedia Commons 投稿者（CC）',sugg:'樱花,夜景,粉色墙,高架下,展望,横丁,台阶,神社'},
+ es:{search:'Lugares, obras, ambientes',all:'Todo',m_coord:'Look',m_view:'Vistas',m_anime:'Anime',tb1:'Mapa',tb2:'Color',tb3:'Guardados',tb4:'Tú',lod0:'Mostrando el calor de cada zona — acércate para ver lugares',lod1:'Lugares por zona — acércate un poco más',lod2:'Mostrando lugares — acércate para ver las fotos',lod2p:'Mostrando pines con foto',iroH1:'Encuentra la vista<br>que va contigo hoy.',iroLead:'Sacamos los colores de tu ropa y ordenamos los lugares por armonía de color. Todo se calcula en este dispositivo. Tu foto nunca se sube.',shotLabel:'Haz una foto o elige tu outfit',shotHint:'De la foto solo salen los colores, aquí en tu dispositivo',lblPal:'Colores encontrados',lblCA:'Zonas agrupadas por color',lblFit:'Lugares que van con estos colores',palNote:'¿Sin foto? Elige un color abajo y funciona igual.',saveH1:'Lugares guardados',saveLead:'Reordénalos por distancia y conviértelos en una ruta.',courseLabel:'Crear una ruta',lblDate:'Plan sugerido',lblSaved:'Lugares guardados',myH1:'Tú',lblMode:'Punto de partida',lblLang:'Idioma',lblSet:'Pantalla',lblPost:'Tus publicaciones',swPhotoT:'Pines con foto al acercar',swPhotoP:'Desde el zoom 16, el pin muestra la foto',swPopT:'Desbloquear popularidad',swPopP:'Sellado por ahora. Esto simula un estado con suficientes datos (no son cifras reales)',swSeaT:'Insignias de temporada',swSeaP:'Marca los lugares en su mejor momento este mes',wSugT:'Obras',wNone:'Aún no hay lugares de esa obra',wCount:'lugares',liTitle:'Iniciar sesión',liLead:'Conserva tus lugares guardados y tus publicaciones al cambiar de teléfono.',liWip:'Todavía no está terminado. Al pulsar aquí no se envía nada a ninguna parte. Solo funciona dentro de este dispositivo.',liGoogleT:'Continuar con Google',liOr:'o',liMailL:'Correo electrónico',liMailGoT:'Continuar con el correo',liLater:'Más tarde',liBad:'Eso no es un correo electrónico',liOut:'Cerrar sesión',liDone:'Sesión iniciada (por ahora solo en este dispositivo)',liOutDone:'Sesión cerrada',liAcct:'Cuenta',liNo:'Sin sesión iniciada',liGo:'Iniciar sesión',liWipReal:'Este inicio de sesión con Google es real. Todavía no hay dónde guardarlo, así que se queda en este dispositivo.',liLoad:'Cargando Google…',liNoNet:'No se pudo conectar con Google. Revisa tu conexión',liFail:'No se pudieron leer los datos de la sesión',liReal:'Sesión iniciada con Google (solo en este dispositivo)',areaMore:'y más',fbRowL:'Cuéntanos qué te parece',fbRowT:'Responde unas preguntas',fbRowS:'2 minutos, sin nombre ni correo',lblTheme:'Apariencia',thLight:'Claro',thDark:'Oscuro',swThemeT:'Pantalla oscura',swThemeP:'Más cómoda para la vista al fotografiar de noche',camHintC:'Que se vea tu outfit completo',camHintP:'Llena el encuadre con la vista',camAlt:'Desde fotos',camFlip:'Girar',camNo:'No se pudo usar la cámara. Elige una foto.',camDenied:'No se permite el acceso a la cámara. Permítelo en los ajustes del dispositivo o elige una foto.',locBusy:'Buscando tu ubicación',locOn:'Centrado en tu ubicación',locNo:'No se pudo obtener tu ubicación. Mostrando Shibuya.',locDenied:'No se permite el acceso a la ubicación. Mostrando Shibuya.',locFar:'Estás fuera de la zona cubierta, así que se muestra Shibuya.',cmpOn:'El mapa ahora mira hacia donde miras tú',cmpOff:'El norte vuelve a estar arriba',cmpNo:'Este dispositivo no puede leer la brújula. El norte queda arriba.',cmpDenied:'No se permite el acceso a la brújula. El norte queda arriba.',cmpRough:'La brújula está desviada. Mueve el teléfono en forma de ocho.',lblShot:'Esta toma',sdGo:'Guíame hasta allí',sdRec:'Registrar esta dirección',sdNone:'Nadie lo ha registrado todavía',sdHave:'Registrada',sdRecOk:'Dirección registrada',sdRecNo:'No se pudo registrar la dirección',gDistL:'Hasta el lugar',gTurnL:'Mirando hacia',gArrived:'Es aquí',gAligned:'Por aquí. Haz la foto',gWalk:'Camina hasta el lugar',gFacing:'La orientación es correcta. Encuadra el lugar como en la foto.',gTurnR:'Gira a la derecha',gTurnL2:'Gira a la izquierda',gNoGps:'Sin ubicación: solo se muestra la dirección',gNoCmp:'Sin brújula: solo se muestra la distancia',gRough:'El GPS es poco preciso aquí. Encuadra a ojo comparando con la foto.',gAccFmt:'GPS con una precisión de unos {a} m',gFar:'Fuera de la zona cubierta',dirN:'N',dirNE:'NE',dirE:'E',dirSE:'SE',dirS:'S',dirSW:'SO',dirW:'O',dirNW:'NO',fromMe:'Desde aquí →',fromSb:'Desde Shibuya →',baseMe:'Estimación en línea recta desde ti',baseSb:'Estimación en línea recta desde Shibuya',lblHm:'Combinación con tu ropa',lblCol:'Colores de aquí',lblStat:'Cifras de aquí',bTimeL:'Mejor momento',bCrowdL:'Gente',bWalkL:'A pie',goBtnT:'Cómo llegar',saveBtnT:'Guardar',saved:'Guardado',shareBtnT:'Compartir',freshBtnT:'Informar ahora',cautionT:'Antes de fotografiar',walk:'A pie',bike:'En bici',car:'En coche',dummyRoute:'Estimación en línea recta',extapp:'App de mapas',crowd0:'Tranquilo',crowd1:'Normal',crowd2:'Concurrido',sp:'Primavera',su:'Verano',au:'Otoño',wi:'Invierno',a:'Todo el año',dawn:'Amanecer',morning:'Mañana',noon:'Mediodía',afternoon:'Tarde',evening:'Hora dorada',night:'Noche',gen_anime:'Lugar de anime',gen_view:'Vistas',gen_wall:'Muros',gen_retro:'Tokio antiguo',gen_night:'Noche',gen_nature:'Naturaleza',t_dense:'Denso',t_watch:'Atento',t_pop:'Popular',t_rise:'En alza',t_gem:'Escondido',st_save:'Guardados',st_view:'Vistas',st_route:'Rutas',st_spot:'Lugares',st_post:'Publicaciones / 30 d',statLocked:'No mostramos lo «popular» en el lanzamiento. Solo las zonas que superen un umbral de guardados, vistas y rutas lo desbloquearán más adelante. Estas cifras son de prueba.',statOpen:'Popularidad desbloqueada (simulada). En el servicio real solo califican las zonas con más de 30 guardados y 300 vistas en 30 días.',onbTitle:'Elige el ambiente.<br>Nosotros elegimos el <span>lugar</span>.',onbLead:'Elige qué quieres fotografiar. Un solo mapa: solo cambia el orden. Puedes cambiarlo cuando quieras.',onbStart:'Empezar',onbSkip:'Decidir luego',pk_coord:'Vistas para tu outfit',pk_coordP:'Ordenadas por armonía de color con lo que llevas puesto',pk_view:'Vistas y muros',pk_viewP:'Horizontes, vistas nocturnas, muros: primero las fotos más potentes',pk_anime:'Lugares de anime',pk_animeP:'Filtra por obra y recorre varios lugares en una ruta',postTitle:'Añadir un lugar',pCancel:'Cancelar',pNextT:'Siguiente',pBackT:'Atrás',pDone:'Enviar a revisión',p1Lead:'Elige la foto que hiciste. Buscaremos dónde fue tomada.',pExifFound:'Encontramos dónde se tomó. El dato se elimina de la imagen',pFromPhoto:'de la foto',pMoved:'lo moviste',pShotLabel:'Elegir una foto',pExifTx:'Datos de ubicación y dispositivo eliminados',p1Pal:'Colores de la foto',p2Lead:'Ajustado a la ubicación de la foto. Mueve el mapa si no coincide.',pDupT:'Puede que ya exista un lugar aquí',p3Name:'Nombre',p3Note:'Una línea',p3Gen:'Categoría',p3Sea:'Temporada',p3Flag:'Cosas que avisar',p3CT:'Antes de publicar',p3CB:'No publiques fotos en las que se reconozcan caras. En terrenos privados, viviendas e interiores de tiendas hace falta permiso. Cerca de vías o carreteras, publica solo lo que hayas fotografiado desde un lugar seguro.',lglT:'Fotografía con responsabilidad',lgl1:'Nunca entres en terrenos privados ni en viviendas',lgl2:'No te detengas en vías, pasos a nivel ni carreteras',lgl3:'Pide consentimiento si se reconocen caras',lgl4:'Pide permiso dentro de tiendas y recintos',lgl5:'Guarda silencio temprano y de noche',dataT:'Dónde están tus datos',dataP:'Los lugares guardados, las publicaciones y los ajustes están solo en este dispositivo (tu navegador). No se envía nada a ningún servidor. No se comparte nada con otros dispositivos ni personas.',revw:'En revisión',appr:'Publicado',noPost:'Aún no hay publicaciones. Usa el botón central del mapa.',noSave:'Aún no has guardado nada. Abre un pin y pulsa Guardar.',noRes:'No se encontró nada. Prueba con otra palabra.',toastSave:'Guardado',toastUnsave:'Quitado',toastShare:'Enlace copiado',toastPost:'Enviado a revisión.',toastFresh:'Gracias: estado actual registrado.',toastPop:'Popularidad desbloqueada (simulada)',toastPopOff:'Popularidad sellada de nuevo',toastDup:'Ya existe un lugar cerca.',toastExt:'Abriendo una app de mapas externa',toastNoPhoto:'Elige primero una foto',toastNoName:'Escribe un nombre',freshNew:'Reciente',freshOld:'Foto antigua',daysAgo:' días',hm_comp:'Complementarios: tu ropa destaca',hm_ana:'Análogos: un conjunto sereno',hm_tri:'Tonos separados: un contraste vivo',hm_clash:'Estos tonos suelen pelearse',hm_neutral:'Casi neutro, así que combina con todo',hm_light:'Buena diferencia de luminosidad: tu ropa se despega del fondo',hm_dark:'El fondo oscuro conserva tus colores',hm_sat:'Fondo poco saturado: manda tu ropa',hm_satHi:'Un fondo muy saturado puede comerse el outfit',fitHi:'Combina mucho',fitMid:'Combina algo',fitLow:'Combina poco',worksNote:'Los títulos de obras que aparecen aquí son de muestra. Antes de un acuerdo oficial solo publicamos referencias factuales a lugares y fotos hechas por usuarios.',flag_rail:'Cerca de vías o un paso a nivel',flag_road:'Cerca del tráfico',flag_priv:'Terreno privado cerca',flag_night:'Oscuro de noche',flag_perm:'Hace falta permiso',flag_crowd:'Concurrido / sin trípode',flag_resi:'Aquí vive gente',flag_noph:'Prohibido fotografiar en algunas partes',flag_area:'Punto señalizado',do_rail:'Nunca pises la vía ni pases las barreras. Fotografía desde la acera.',do_road:'No te metas en la calzada. Fotografía desde la acera.',do_priv:'No entres. Deja fuera del encuadre los edificios y las ventanas.',do_perm:'Pide permiso al lugar antes de nada.',do_night:'Aquí está oscuro. Cuidado con dónde pisas y con tu entorno.',do_crowd:'No te pares. Nada de trípodes.',do_resi:'Baja la voz y pisa con cuidado, sobre todo de noche.',do_noph:'Respeta los carteles. No fotografíes donde esté prohibido.',do_area:'Fotografía desde el punto señalizado.',sev_danger:'Peligro',sev_rule:'Normas',sev_care:'Respeto',sev_area:'Dónde fotografiar',cautionGuide:'Antes de ir',lblTilt:'Inclinación',lblHeight:'Altura',lblScene:'Qué escena',hLow:'Agachado',hEye:'A la altura de los ojos',hHigh:'En alto',hLowG:'Agáchate para fotografiar',hEyeG:'Fotografía a la altura de los ojos',hHighG:'Sujétalo en alto con el brazo estirado',tiltUp:'inclinado hacia arriba',tiltDown:'inclinado hacia abajo',tiltFlat:'nivelado',gTiltUp:'Inclínalo un poco hacia arriba',gTiltDown:'Inclínalo un poco hacia abajo',gAligned2:'Por aquí y con este ángulo. Dispara.',gTiltAsk:'Ahora ajusta el ángulo',sdAskH:'¿Desde qué altura se tomó?',sdSkip:'Luego',sdHave2:'Registrado',sdRecOk2:'Dirección y ángulo registrados',scEp:'Ep. {e}',scFmt:'{w} ・ Ep. {e} {t}',scNote:'Nunca alojamos las imágenes de la obra. Solo el lugar y la dirección.',profTitle:'Cuéntanos <span>algo de ti</span>.',profLead:'Solo para saber quién usa esto. Sin nombre ni datos de contacto. Todo funciona igual respondas o no.',profCountry:'¿De dónde eres?',profAge:'Edad',profGender:'Género',profOther:'Otro',profNo:'Prefiero no decirlo',gF:'Mujer',gM:'Hombre',gX:'Otro',ageU18:'Menos de 18',age18:'18–24',age25:'25–34',age35:'35–44',age45:'45–54',age55:'55+',profGo:'Empezar',profSkip:'Saltar y empezar',profLocal:'Por ahora esto se queda en tu dispositivo. No se ha enviado nada a ninguna parte.',profElse:'Elegir otro país',profEdit:'Sobre ti',profNone:'Sin definir',profChange:'Cambiar',profThanks:'Gracias',dateA:'De la tarde a la hora dorada',dateB:'Potente de noche',dateC:'Mañana tranquila',dateAp:'Muros, calles, atardecer',dateBp:'Vistas nocturnas, neón, callejones',dateCp:'Naturaleza, barrio antiguo, poca gente',order:'Orden',optim:'Reordenado por distancia',posted:'Tu publicación',today:'hoy',close:'Cerrar',mapFail:'No se pudo cargar el mapa',phName:'p. ej. el muro bajo el viaducto de Nakameguro',phNote:'p. ej. el color sale con la luz baja del atardecer',bgExplorer:'Explorador',bgHunter:'Cazador de lugares',bgReporter:'Reportero de campo',bgEye:'Ojo para el color',bgCourse:'Creador de rutas',ptsFmt:'{p} puntos ・ {n} publicaciones ・ {f} reportes',inSeasonTag:'en temporada',hmWhy:'Añade los colores de tu ropa en la pestaña Colour',courseFmt:'Ruta ({n})',latLng:'Lat/Long',modeSw:'Cambiado a {m}',storageFull:'No queda espacio en este dispositivo. Borra una publicación antigua para guardar.',approvedDemo:'Aprobado (demo). Ya está en el mapa.',lockedPosts:'Las publicaciones se revisan. Solo los lugares aprobados aparecen en el mapa. Pulsa la marca para simular la aprobación (demo).',dnoteTx:'Datos de muestra — las posiciones y las cifras son provisionales — fotos © sus autores en Wikimedia Commons (CC)',sugg:'sakura,noche,muro rosa,viaducto,mirador,callejón,escaleras,santuario'}
 };
 /* zh-Hant inherits zh and overrides the labels that differ */
 T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
@@ -2087,7 +2088,10 @@ T.zt=(function(){var o={},k;for(k in T.zh)o[k]=T.zh[k];
  return o;})();
 
 var LANG='ja';
-function t(k){ var d=T[LANG]||T.ja; return (d[k]!==undefined?d[k]:(T.ja[k]!==undefined?T.ja[k]:k)); }
+function t(k){ var d=T[LANG]||T.ja;
+ if(d[k]!==undefined) return d[k];
+ if(T.en[k]!==undefined) return T.en[k];
+ return (T.ja[k]!==undefined?T.ja[k]:k); }
 
 /* ===================== GENRES / ICONS ===================== */
 var GEN={
@@ -2165,7 +2169,7 @@ function wNames(w){
  return [w.n,w.en,w.ko,w.zh,w.zt].concat(w.alt||[]).filter(Boolean);
 }
 /* the one to show, in the language being read */
-function wName(w){ return w[LANG]||w.n; }
+function wName(w){ return w[LANG]||w.en||w.n; }
 
 /* ===================== SPOTS (dummy data) =====================
    n/en/ko/zh/zt : name   ar/are : area   a/ae : sub-area
@@ -3089,13 +3093,11 @@ function applyI18N(){
  setTx('p1Pal',t('p1Pal'));setTx('p2Lead',t('p2Lead'));setTx('pDupT',t('pDupT'));
  setTx('p3Name',t('p3Name'));setTx('p3Note',t('p3Note'));setTx('p3Gen',t('p3Gen'));
  setTx('p3Sea',t('p3Sea'));setTx('p3Flag',t('p3Flag'));setTx('p3CT',t('p3CT'));setTx('p3CB',t('p3CB'));
- setTx('sCancel',LANG==='ja'?'閉じる':(LANG==='en'?'Close':t('pCancel')));
+ setTx('sCancel',t('close'));
  setTx('lglT',t('lglT'));
  setHtml('lglList',[1,2,3,4,5].map(function(i){return '<li>'+esc(t('lgl'+i))+'</li>'}).join(''));
  setTx('dataT',t('dataT')); setTx('dataP',t('dataP'));
- setTx('dnote',LANG==='ja'
-  ? 'ダミーデータ ・ 位置と数値は暫定 ・ 写真 © Wikimedia Commons 投稿者（CC）'
-  : 'Sample data — positions and figures are provisional — photos © their Wikimedia Commons authors (CC)');
+ setTx('dnote',t('dnoteTx'));
  setHtml('onbTitle',t('onbTitle')); setTx('onbLead',t('onbLead'));
  setTx('onbStart',t('onbStart')); setTx('onbSkip',t('onbSkip'));
  if(typeof renderProfRow==='function') renderProfRow();
@@ -3105,6 +3107,22 @@ function applyI18N(){
  if(typeof buildLogin==='function'&&$('loginOv').classList.contains('on')) buildLogin();
  if(typeof buildProf==='function'&&$('prof').classList.contains('on')) buildProf();
  setTx('lblDate',t('lblDate'));
+ /* applyI18N が触っていなかった分。英語・韓国語でも日本語が残っていた箇所。 */
+ setTx('gDistL',t('gDistL')); setTx('gTurnL',t('gTurnL'));
+ setTx('lblShot',t('lblShot')); setTx('sdActT',t('sdGo'));
+ setTx('saveBtnT',t('saveBtnT')); setTx('pNextT',t('pNextT'));
+ setTx('fallback',t('mapFail'));
+ var _si=$('sInput'); if(_si) _si.placeholder=t('search');
+ var _pn=$('pName'); if(_pn) _pn.placeholder=t('phName');
+ var _pt=$('pNote'); if(_pt) _pt.placeholder=t('phNote');
+ var _sx=$('sheetX'); if(_sx) _sx.setAttribute('aria-label',t('close'));
+ var _rt=$('rtTime')&&$('rtTime').querySelector('s');
+ if(_rt) _rt.textContent=(LANG==='ja'?'分':'min');
+ var _hv=$('hmVal')&&$('hmVal').querySelector('s');
+ if(_hv) _hv.textContent=(LANG==='ja'?'点':'');
+ /* ズーム帯が変わらないと書き換わらないので、ここで今の帯の文言に直す */
+ var _zh=$('zoomhint');
+ if(_zh&&typeof lod!=='undefined') _zh.textContent=t(lod===0?'lod0':lod===1?'lod1':lod===2?'lod2':'lod2p');
  buildChips(); buildWChips(); buildOnbPicks(); buildModeGrid(); buildLangGrid(); buildHue();
  renderAll();
 }
@@ -3467,16 +3485,14 @@ function renderBadges(){
  var b=[];
  b.push('<span class="bg founder"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.9 7.4 .5-5.7 4.7 1.9 7.1L12 17.3 5.8 21.2l1.9-7.1L2 9.4l7.4-.5z"/></svg>FOUNDING EXPLORER #'+('00'+FOUNDER).slice(-3)+'</span>');
  var np=POSTS.length, nf=Object.keys(FRESH).length;
- if(np>=1) b.push('<span class="bg n">'+(LANG==='ja'?'開拓者':'Explorer')+'</span>');
- if(np>=3) b.push('<span class="bg n">'+(LANG==='ja'?'スポットハンター':'Spot hunter')+'</span>');
- if(nf>=1) b.push('<span class="bg n">'+(LANG==='ja'?'現地レポーター':'Field reporter')+'</span>');
- if(coordPal) b.push('<span class="bg n">'+(LANG==='ja'?'色の目':'Colour eye')+'</span>');
- if(SAVED.length>=3) b.push('<span class="bg n">'+(LANG==='ja'?'コース作成者':'Course maker')+'</span>');
+ if(np>=1) b.push('<span class="bg n">'+t('bgExplorer')+'</span>');
+ if(np>=3) b.push('<span class="bg n">'+t('bgHunter')+'</span>');
+ if(nf>=1) b.push('<span class="bg n">'+t('bgReporter')+'</span>');
+ if(coordPal) b.push('<span class="bg n">'+t('bgEye')+'</span>');
+ if(SAVED.length>=3) b.push('<span class="bg n">'+t('bgCourse')+'</span>');
  $('myBadges').innerHTML=b.join('');
  setTx('myName',(typeof ACCT!=='undefined'&&ACCT&&ACCT.name)?ACCT.name:'Guest');
- setTx('myPts',(LANG==='ja'
-   ? '貢献ポイント '+POINTS+' ・ 投稿 '+np+'件 ・ 現地報告 '+nf+'件'
-   : POINTS+' points ・ '+np+' posts ・ '+nf+' reports'));
+ setTx('myPts',t('ptsFmt').replace('{p}',POINTS).replace('{n}',np).replace('{f}',nf));
  $('avInit').textContent=(typeof ACCT!=='undefined'&&ACCT)?acctInitial(ACCT):'G';
 }
 /* =========================================================================
@@ -3752,7 +3768,7 @@ function buildLogin(){
  setTx('liWip',gsiOn()?t('liWipReal'):t('liWip'));
  setTx('liMailL',t('liMailL')); setTx('liMailGoT',t('liMailGoT'));
  setTx('liLater',t('liLater'));
- setTx('liCancel',LANG==='ja'?'閉じる':(LANG==='en'?'Close':t('pCancel')));
+ setTx('liCancel',t('close'));
 }
 /* The row on My Page: who you are, and the way out. */
 function renderAcctRow(){
@@ -3805,9 +3821,7 @@ function renderPending(){
   return '<div class="pending"><div class="th" style="background:'+sg(p)+'">'+img+'</div>'
    +'<div><h4>'+esc(p.n)+'</h4><p>'+esc(p.ar)+' ・ '+gname(p.c)+'</p></div>'+st+act+'</div>';
  }).join('')
- +'<p class="locked" style="margin-top:10px">'+(LANG==='ja'
-   ?'承認制です。運営が確認したものだけ地図に出ます。チェックを押すと、承認された状態を試せます（デモ）。'
-   :'Posts are reviewed. Only approved spots appear on the map. Tap the check to simulate approval (demo).')+'</p>';
+ +'<p class="locked" style="margin-top:10px">'+t('lockedPosts')+'</p>';
 }
 
 /* =========================================================================
@@ -3851,7 +3865,7 @@ function openSheet(i){
  var d=shotDays(s);
  var hs=$('heroShot');
  hs.className='shotat'+(d<=14?' fresh':'');
- hs.textContent=(d<=14? t('freshNew')+' ・ ':'')+(d===0?(LANG==='ja'?'今日':'today'):d+t('daysAgo'));
+ hs.textContent=(d<=14? t('freshNew')+' ・ ':'')+(d===0?t('today'):d+t('daysAgo'));
  $('heroTag').textContent=t(s.se)+' ・ '+t(s.bt);
  $('heroGen').textContent=gname(s.c);
  setTx('spotName2',spName2(s));
@@ -3865,7 +3879,7 @@ function openSheet(i){
    tags.push('<span class="tg"><i style="background:'+WORKS[k].c+'"></i>'+esc(wName(WORKS[k]))+'</span>');
   }
  });
- if(inSeason(s)) tags.push('<span class="tg ok">'+t(s.se)+' '+(LANG==='ja'?'見頃':'in season')+'</span>');
+ if(inSeason(s)) tags.push('<span class="tg ok">'+t(s.se)+' '+t('inSeasonTag')+'</span>');
  if(s.src==='me') tags.push('<span class="tg ok">'+t('posted')+'</span>');
  $('spotTags').innerHTML=tags.join('')+((s.w||[]).length?'<p class="locked" style="width:100%">'+esc(t('worksNote'))+'</p>':'');
 
@@ -3885,7 +3899,7 @@ function openSheet(i){
   $('hmBar').style.width=h.score+'%';
  }else{
   $('hmVal').innerHTML='—';
-  $('hmWhy').textContent=LANG==='ja'?'「色から」で服の色を入れると出ます':'Add your outfit colours in the Colour tab';
+  $('hmWhy').textContent=t('hmWhy');
   $('hmBar').style.width='0%';
  }
 
@@ -3992,7 +4006,7 @@ function startCourse(){
  var seq=ord.map(function(k){return SAVED[k]});
  goTab('s-map');
  setTimeout(function(){
-  showRoute(seq,(LANG==='ja'?'コース ('+seq.length+'か所)':'Course ('+seq.length+')'));
+  showRoute(seq,t('courseFmt').replace('{n}',seq.length));
   toast(t('optim'));
  },160);
 }
@@ -4134,9 +4148,7 @@ function doSearch(){
 function buildSugg(){
  var s=[];
  if(MODE==='anime') s=WORKS.map(wName);
- var extra=LANG==='ja'
-  ? ['桜','夜景','ピンクの壁','高架下','展望','横丁','階段','神社']
-  : ['sakura','night','pink wall','viaduct','view','alley','stairs','shrine'];
+ var extra=t('sugg').split(',');
  s=s.concat(extra);
  $('sSugg').innerHTML=s.slice(0,10).map(function(x){return '<span>'+esc(x)+'</span>'}).join('');
 }
@@ -4223,7 +4235,7 @@ function readMini(){
   var moved=hav(pLL,pExifLL)*1000;
   src=' ・ '+(moved<12 ? t('pFromPhoto') : t('pMoved'));
  }
- setTx('pLL',(LANG==='ja'?'緯度経度 ':'Lat/Lng ')+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+src);
+ setTx('pLL',(t('latLng')+' ')+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+src);
  /* duplicate detection: 60 m radius */
  var list=allSpots(),best=null,bd=1e9;
  list.forEach(function(s,i){ var d=hav(pLL,s.ll)*1000; if(d<bd){bd=d;best=i;} });
@@ -4376,9 +4388,7 @@ $('pNext').addEventListener('click',function(){
  };
  POSTS.push(post);
  POINTS+=10;
- if(!DB.set('posts',POSTS)) toast(LANG==='ja'
-   ? 'この端末の保存容量がいっぱいです。古い投稿を消すと保存できます。'
-   : 'This device is out of local storage. Remove an older post to save.');
+ if(!DB.set('posts',POSTS)) toast(t('storageFull'));
  DB.set('points',POINTS);
  $('postOv').classList.remove('on');
  toast(t('toastPost'));
@@ -4391,7 +4401,7 @@ $('pendList').addEventListener('click',function(e){
  renderPending();
  if(map){ rebuildPins(); rebuildAreas(); setLOD(true); try{map.getSource('spots').setData(spotsGeo())}catch(e2){} }
  renderAll();
- toast(LANG==='ja'?'承認しました（デモ）。地図に出ます。':'Approved (demo). It is on the map now.');
+ toast(t('approvedDemo'));
 });
 $('shootBtn').addEventListener('click',openPost);
 
@@ -4444,7 +4454,7 @@ $('modeBadge').addEventListener('click',function(e){
  e.stopPropagation();
  var ks=['coord','view','anime'],i=ks.indexOf(MODE||'coord');
  setMode(ks[(i+1)%3],true);
- toast(t('m_'+MODE)+(LANG==='ja'?' に切り替えました':''));
+ toast(t('modeSw').replace('{m}',t('m_'+MODE)));
 });
 
 /* =========================================================================
