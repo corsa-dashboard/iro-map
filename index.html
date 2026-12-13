@@ -157,6 +157,12 @@ body[data-theme="light"] .bub .n{text-shadow:0 1px 3px rgba(255,255,255,.9)}
 .bub.t-pop  .b:after{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .bub.far .n{font-size:12px}
 .bub.anime .bubdisc{stroke:rgba(201,167,255,.45);stroke-width:1}
+/* Pointed at from the list. Same treatment as hovering the badge itself, so
+   the two routes to the same place feel like the same place. */
+.bub.hot{z-index:6}
+.bub.hot .b{transform:scale(1.12);filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}
+.bub.hot .bubdisc{stroke:var(--tx);stroke-width:1.4}
+.bub.hot .n{color:var(--tx)}
 
 /* ---------- TOP ---------- */
 .top{position:relative;z-index:6;padding:10px 14px 0;pointer-events:none}
@@ -278,6 +284,46 @@ body[data-theme="light"] .themebtn .i-moon{display:none}
 .sheet.on{transform:translateY(0)}
 /* the bar is 4px but the grab target is the whole 22px strip, and touch-action:none
    stops the sheet's own scroll from stealing the dismiss drag */
+/* The way out of the detail panel.
+   It sits over the photo, so it carries its own dark disc and a blur rather
+   than trusting whatever image happens to be behind it -- a bare white cross
+   on a bright sky is invisible, which is how close buttons get called ugly.
+   It arrives after the panel has landed, not with it, so the eye reads the
+   place first and the exit second. */
+.shx{position:absolute;z-index:12;top:14px;right:14px;width:34px;height:34px;
+  display:grid;place-items:center;padding:0;border-radius:50%;cursor:pointer;
+  background:rgba(12,14,19,.52);backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.17);color:#fff;
+  box-shadow:0 4px 16px rgba(0,0,0,.34);
+  -webkit-tap-highlight-color:transparent;
+  opacity:0;transform:scale(.82);
+  transition:opacity .2s ease,transform .24s cubic-bezier(.22,1.3,.4,1),
+             background .14s ease,border-color .14s ease}
+.sheet.on .shx{opacity:1;transform:scale(1);transition-delay:.13s}
+.shx svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.1;
+  stroke-linecap:round;fill:none;
+  transition:transform .26s cubic-bezier(.22,1.2,.4,1)}
+.shx:active{transform:scale(.88);background:rgba(12,14,19,.72);transition-delay:0s}
+.shx:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+@media(hover:hover){
+  .shx:hover{background:rgba(12,14,19,.74);border-color:rgba(255,255,255,.3)}
+  .shx:hover svg{transform:rotate(90deg)}
+}
+/* Nothing to sit on once the hero is gone: give it the panel's own surface. */
+.sheet.nohero .shx{background:var(--panel2);border-color:var(--line);color:var(--tx)}
+/* It has to clear the notch on a phone, and the panel's own top on a desk. */
+@supports(top:env(safe-area-inset-top)){
+  .shx{top:max(14px,env(safe-area-inset-top,0px))}
+}
+@media(min-width:1024px){ .shx{top:18px;right:18px;width:36px;height:36px} }
+@media(prefers-reduced-motion:reduce){
+  .shx,.shx svg{transition:none}
+  .shx{opacity:1;transform:none}
+  .sheet.on .shx{transform:none}
+  .shx:active{transform:none}
+  @media(hover:hover){.shx:hover svg{transform:none}}
+}
 .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0;
   box-sizing:content-box;padding:9px 30px;background-clip:content-box;touch-action:none}
 .sheet .hero{touch-action:none}
@@ -347,6 +393,14 @@ body[data-theme="light"] .themebtn .i-moon{display:none}
  padding:10px 12px;border-radius:0 10px 10px 0;background:var(--panel);
  border:1px solid var(--line);border-left:3px solid var(--tx3)}
 /* my page row */
+/* Both of these open something when tapped, so they have to look and feel
+   like it. A row that reacts to nothing reads as broken, not as calm. */
+.pf-row,.li-acct{cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .11s cubic-bezier(.3,.9,.4,1),background .14s ease,border-color .14s ease}
+.pf-row:active,.li-acct:active{transform:scale(.985);background:var(--panel2)}
+@media(hover:hover){.pf-row:hover,.li-acct:hover{border-color:color-mix(in srgb,var(--tx) 24%,transparent)}}
+@media(prefers-reduced-motion:reduce){.pf-row,.li-acct{transition:none}
+  .pf-row:active,.li-acct:active{transform:none}}
 .pf-row{display:flex;align-items:center;gap:10px;margin-top:10px;padding:13px 14px;
  border-radius:14px;background:var(--panel);border:1px solid var(--line)}
 .pf-row strong{font-size:13.5px;font-weight:600;flex:1;letter-spacing:-.01em}
@@ -796,77 +850,102 @@ body.nomap .themebtn{display:none}
 .cam.err .camerr{display:block}
 .cam.err video,.cam.err .camshut,.cam.err .camguide,.cam.err .camhint{visibility:hidden}
 
+/* The mark on the map. Dimmed, because it is a signature and not a control --
+   it has to be legible over a pale street and a dark one without ever being
+   the brightest thing on the map. */
+.maplogo{display:none;position:absolute;z-index:5;left:14px;
+  bottom:calc(196px + env(safe-area-inset-bottom,0px));
+  color:var(--tx);line-height:0;opacity:.62;pointer-events:none;
+  filter:drop-shadow(0 1px 4px rgba(0,0,0,.55));transition:opacity .2s}
+body[data-theme="light"] .maplogo{filter:drop-shadow(0 1px 4px rgba(255,255,255,.9))}
+.maplogo svg{display:block}
+.maplogo.on{display:block}
+/* While a route or a sheet is up the map is not what is being read. */
+body.routing .maplogo{opacity:0}
+
 /* =========================================================================
    DESKTOP
-   A phone is a viewfinder; a desktop is a work surface. So this is not the
-   phone stretched -- the map stops being a screen you switch away from and
-   becomes the desk everything else sits on. Navigation stands up as a rail
-   on the left, the lists float beside it, and a spot opens as a panel on the
-   right where there is finally room to show the photo big next to its
-   palette. Nothing here is a new element: it is the same markup re-seated,
-   so the phone build stays the thing that actually ships.
+   The first attempt only stood the nav up on the left and left every mobile
+   component where it was, so the search bar stretched 1412px, ran under the
+   rail and had the theme button stamped on top of it. That is fixed here by
+   following what every desktop map does -- Google, Apple and Bing Maps, the
+   Japanese parking and shop finders: a permanent left column holding search,
+   filters and the list of results, the map taking everything that is left,
+   and the map's own controls docked to the map's own corner. Nothing floats
+   full-width over the map, because on a wide screen that is always a bar
+   that has not been designed.
    ========================================================================= */
 @media(min-width:1024px){
+  /* 88 rail + 400 panel. Both columns are the same width wherever they
+     appear, so switching tabs never shifts the edge the eye is tracking. */
   .app{max-width:none}
-
-  /* The map never goes away, whichever tab is lit. */
   #s-map{display:flex!important;z-index:0}
   .screen{z-index:2}
 
-  /* Nav stands up on the left. */
-  .tabs{top:0;bottom:0;left:0;right:auto;width:88px;height:auto;padding:18px 0;
-    flex-direction:column;justify-content:flex-start;gap:6px;
+  /* ---- navigation stands up ---- */
+  .tabs{top:0;bottom:0;left:0;right:auto;width:88px;height:auto;padding:16px 0;
+    flex-direction:column;justify-content:flex-start;gap:2px;
     border-top:none;border-right:1px solid var(--line)}
-  .tab{width:100%;padding:11px 0;border-radius:0;font-size:10.5px;
+  .tab{width:100%;padding:12px 0;gap:5px;font-size:10.5px;letter-spacing:.03em;
     transition:color .16s ease,background .16s ease}
-  .tab.on{background:color-mix(in srgb,var(--tx) 7%,transparent)}
-  .tabs .shoot{order:9;margin-top:14px;width:54px;height:54px}
+  .tab.on{background:color-mix(in srgb,var(--tx) 8%,transparent)}
+  .tabs .shoot{order:9;margin-top:16px;width:54px;height:54px}
 
-  /* Lists become a column beside the rail, over the map. */
-  #s-iro,#s-save,#s-my{left:88px;right:auto;width:408px;
+  /* ---- the map screen's own column ---- */
+  .pcpanel{display:block;position:absolute;left:88px;top:0;bottom:0;width:400px;z-index:4;
     background:var(--chrome);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
-    border-right:1px solid var(--line);box-shadow:24px 0 60px rgba(0,0,0,.30)}
-  .scroll{padding-bottom:36px}
-  .pad{padding:22px 22px 0}
+    border-right:1px solid var(--line);box-shadow:18px 0 50px rgba(0,0,0,.26)}
+  /* Search and filters become the column's header -- not a bar over the map. */
+  .top{position:absolute;left:88px;top:0;width:400px;z-index:6;
+    padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+  .search{padding-right:15px}
+  /* On a column there is room to show every filter at once, so they wrap
+     instead of hiding the rest behind a sideways scroll nobody discovers. */
+  .chips,.wchips{flex-wrap:wrap;overflow:visible}
+  /* The spot strip becomes the results list, which is what the column is for.
+     --topH is measured in script; the fallback only covers the first frame. */
+  .rail{left:88px;right:auto;width:400px;top:var(--topH,124px);bottom:0;z-index:6;
+    flex-direction:column;overflow-x:hidden;overflow-y:auto;gap:9px;
+    padding:12px 16px 24px;scroll-snap-type:none;transition:opacity .25s}
+  .rail.hide{transform:none}
+  .card{width:100%;flex:none;scroll-snap-align:none;box-shadow:none;
+    background:var(--panel);transition:border-color .16s,background .16s,transform .12s}
 
-  /* A spot opens on the right, where the photo can be big next to its colours. */
+  /* ---- the map keeps its own corner ---- */
+  .themebtn,.locbtn,.cmpbtn{left:auto;right:20px}
+  .themebtn{top:20px}
+  .locbtn{bottom:20px}
+  .cmpbtn{bottom:68px}
+  /* Centred over the map, not over the window, or it reads as belonging to
+     the panel it is sitting next to. */
+  .zoomhint{left:calc(50% + 244px);top:24px}
+  .routebar{left:auto;right:20px;width:392px;bottom:20px}
+  body.sheeting .routebar{right:472px}
+  /* brand and the dummy-data note, bottom left of the MAP */
+  .maplogo{display:block;left:508px;bottom:20px}
+  .note{left:508px;bottom:52px}
+
+  /* ---- a spot opens on the right ---- */
   .sheet{left:auto;right:0;top:0;bottom:0;width:452px;max-height:none;
     border-radius:0;border-top:none;border-left:1px solid var(--line);
     padding-bottom:28px;transform:translateX(102%);
     box-shadow:-26px 0 64px rgba(0,0,0,.34)}
   .sheet.on{transform:translateX(0)}
   .sheet .hero{height:268px;margin:18px 18px 0}
-  .grab{opacity:.5}
-  /* The scrim would grey out the map, which is the one thing worth seeing. */
-  .scrim{background:rgba(0,0,0,.18)}
+  .grab{opacity:.45}
+  /* Dimming the map would hide the one thing worth looking at. */
+  .scrim{background:rgba(0,0,0,.16)}
+  body.sheeting .themebtn,body.sheeting .locbtn,body.sheeting .cmpbtn{right:472px}
+  body.sheeting .zoomhint{left:calc(50% + 18px)}
 
-  /* Map chrome moves to the map's own left edge so the right panel can never
-     cover it, and the spot strip clears the rail. */
-  .themebtn,.locbtn,.cmpbtn{right:auto;left:104px}
-  .locbtn{bottom:84px}
-  .cmpbtn{bottom:132px}
-  .rail{left:104px;right:24px;bottom:22px}
-  /* While a spot is open, the strip and the filter row stop short of the
-     panel instead of sliding under it. */
-  body.sheeting .rail{right:476px}
-  body.sheeting .wchips,body.sheeting .search{max-width:calc(100% - 476px)}
+  /* ---- the other tabs are the same column ---- */
+  #s-iro,#s-save,#s-my{left:88px;right:auto;width:400px;
+    background:var(--chrome);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+    border-right:1px solid var(--line);box-shadow:18px 0 50px rgba(0,0,0,.26)}
+  .scroll{padding-bottom:36px}
+  .pad{padding:22px 20px 0}
+  .list{padding:0 20px}
 
-  /* A desktop pointer can ask "what is this?" without committing, which a
-     finger cannot. That is the whole reason hover exists here. */
-  @media(hover:hover){
-    .tab:hover{color:var(--tx);background:color-mix(in srgb,var(--tx) 5%,transparent)}
-    .chip:hover{border-color:color-mix(in srgb,var(--tx) 28%,transparent)}
-    /* transform on .bub itself would fight MapLibre, which rewrites that
-       element's transform every frame -- so the lift lives on the child. */
-    .bub .b{transition:transform .16s cubic-bezier(.22,1,.36,1),filter .16s ease}
-    .bub:hover{z-index:5}
-    .bub:hover .b{transform:scale(1.09);
-      filter:drop-shadow(0 12px 26px rgba(0,0,0,.55))}
-    .bub:hover .n{color:var(--tx)}
-    .fb-cta:hover{transform:translateY(-1px);
-      box-shadow:0 12px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.09)}
-    .shoot:hover{filter:brightness(1.06)}
-  }
   /* Overlays that own the whole phone become a card on a desk, because a
      480px column running the full height of a 1440px screen reads as a
      rendering fault rather than a design. */
@@ -878,17 +957,37 @@ body.nomap .themebtn{display:none}
   .onb>*,.guide>*{width:min(560px,92vw)}
   .onb .oh{margin-top:0}
   .onb .ob{padding-bottom:30px}
-  /* Login and the other full-screen panels become a card too. */
   .ov{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);
     width:min(520px,92vw);max-height:84vh;border-radius:22px;
     border:1px solid var(--line);overflow:hidden;
     box-shadow:0 36px 90px rgba(0,0,0,.55)}
   .ov.on{display:flex}
+
+  /* ---- hover: the one thing a desktop has and a thumb does not ---- */
+  @media(hover:hover){
+    .tab:hover{color:var(--tx);background:color-mix(in srgb,var(--tx) 5%,transparent)}
+    .chip:hover{border-color:color-mix(in srgb,var(--tx) 30%,transparent);color:var(--tx)}
+    .card:hover{background:var(--panel2);border-color:color-mix(in srgb,var(--tx) 24%,transparent);
+      transform:translateX(2px)}
+    .item:hover h3{text-decoration:underline;text-underline-offset:3px}
+    .search:hover{border-color:color-mix(in srgb,var(--tx) 26%,transparent)}
+    /* transform on .bub itself would fight MapLibre, which rewrites that
+       element's transform every frame -- so the lift lives on the child. */
+    .bub .b{transition:transform .16s cubic-bezier(.22,1,.36,1),filter .16s ease}
+    .bub:hover{z-index:5}
+    .bub:hover .b{transform:scale(1.09);filter:drop-shadow(0 12px 26px rgba(0,0,0,.55))}
+    .fb-cta:hover{transform:translateY(-1px);
+      box-shadow:0 12px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.09)}
+    .themebtn:hover,.locbtn:hover,.cmpbtn:hover{border-color:color-mix(in srgb,var(--tx) 30%,transparent)}
+    .shoot:hover{filter:brightness(1.06)}
+    .maplogo:hover{opacity:.92}
+  }
 }
 /* Between a phone and a desk: keep one column, just stop it being a strip. */
 @media(min-width:620px) and (max-width:1023px){
   .app{max-width:560px}
 }
+
 
 /* =========================================================================
    PRESS
@@ -989,6 +1088,10 @@ body.nomap .themebtn{display:none}
   <div id="map"></div>
   <div id="fallback">地図を読み込めませんでした</div>
 
+  <!-- Desktop only: the glass behind the search + filters + list column.
+       It is one empty element rather than a wrapper so the phone markup,
+       and every handler bound to what is inside it, stays untouched. -->
+  <div class="pcpanel" aria-hidden="true"></div>
   <div class="top">
     <div class="safe-t"></div>
     <div class="search" id="searchBtn">
@@ -1002,6 +1105,9 @@ body.nomap .themebtn{display:none}
 
   <div class="zoomhint" id="zoomhint"></div>
   <div class="rail" id="rail"></div>
+  <!-- The mark on the map, bottom left. It is the first thing on screen when
+       the app opens, which is the only moment the brand gets for free. -->
+  <div class="maplogo" id="mapLogo" aria-hidden="true"></div>
   <div class="note" id="dnote">ダミーデータ ・ 位置と数値は暫定</div>
 
   <div class="routebar" id="routebar">
@@ -1283,6 +1389,11 @@ body.nomap .themebtn{display:none}
 
 <!-- ============ SPOT SHEET ============ -->
 <div class="sheet" id="sheet">
+  <!-- Closing it by pressing the thing that opened it is a trick you have to
+       already know. This is the way out, where a way out is always kept. -->
+  <button class="shx" id="sheetX" type="button" aria-label="閉じる">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
+  </button>
   <div class="grab"></div>
   <div class="hero" id="hero">
     <img class="ph" id="heroImg" alt="">
@@ -2895,7 +3006,21 @@ function initMap(){
   rebuildAreas();
   meEl=document.createElement('div'); meEl.className='me-dot';
   new maplibregl.Marker({element:meEl}).setLngLat(ME).addTo(map);
-  map.on('load',function(){addCustom();setLOD(true);});
+  map.on('load',function(){addCustom();setLOD(true);syncMapPad();});
+
+/* The desktop column sits ON the map, so without this the map happily centres
+   a spot at x=200 -- behind the panel, invisible and unclickable. Padding
+   tells MapLibre which part of the canvas is actually being looked at, so
+   every easeTo and fitBounds aims at the visible half instead. */
+function syncMapPad(){
+ if(typeof map==='undefined'||!map) return;
+ var wide = window.matchMedia('(min-width:1024px)').matches;
+ var pad = wide
+   ? {left:488, right:document.body.classList.contains('sheeting')?452:0, top:0, bottom:0}
+   : {left:0, right:0, top:0, bottom:0};
+ try{ map.setPadding(pad); }catch(e){}
+}
+window.addEventListener('resize',function(){ syncMapPad(); });
   map.on('styledata',function(){addCustom();});
   /* Re-group on the way in and out; reclusterIfNeeded is a no-op unless the
      zoom genuinely changes which areas belong together, so a pan costs nothing. */
@@ -2930,7 +3055,11 @@ function applyI18N(){
  document.documentElement.setAttribute('lang',LANG==='zt'?'zh-Hant':(LANG==='zh'?'zh-Hans':LANG));
  setTx('searchPh',t('search'));
  setTx('modeBadge',(MODEDEF[MODE]||MODEDEF.coord).ic+' '+t('m_'+(MODE||'coord')));
- setTx('tb1',t('tb1'));setTx('tb2',t('tb2'));setTx('tb3',t('tb3'));setTx('tb4',t('tb4'));
+ /* The five tabs stay English in every language. They are the one place a
+    label is read as a landmark rather than as a sentence -- four short words
+    that hold their position and width whatever the user's language is, so the
+    bar never reflows and never needs a translation that does not exist. */
+ setTx('tb1','Map');setTx('tb2','Colour');setTx('tb3','Saved');setTx('tb4','You');
  setHtml('iroH1',t('iroH1')); setTx('iroLead',t('iroLead'));
  setTx('shotLabel',t('shotLabel')); setTx('shotHint',t('shotHint'));
  setTx('lblPal',t('lblPal')); setTx('palNote',t('palNote'));
@@ -3414,9 +3543,86 @@ function iroLogo(H,ink){
   +'<g transform="translate('+x2.toFixed(2)+',0)">'+R+'</g>'
   +'<g transform="translate('+x3.toFixed(2)+','+oy.toFixed(2)+')">'+O+'</g></svg>';
 }
+/* The desktop panel stacks a header (search + filters) over a scrolling list.
+   The header's height changes with the language and with whether the weather
+   chips are showing, so it is measured rather than guessed -- a hard-coded
+   offset is exactly how a list ends up under a search box. */
+/* List and map are one thing, not two. Every desktop map app links them --
+   hover a result and its place lights up -- and it is the single interaction
+   a pointer can do that a thumb cannot, so it is worth having. Pointer-only
+   on purpose: on a touch screen a "hover" is a tap that has not happened yet.
+   The highlight is a class on the badge's child, never a transform on the
+   marker root, which MapLibre rewrites every frame. */
+function linkListToMap(){
+ if(!window.matchMedia||!window.matchMedia('(hover:hover) and (min-width:1024px)').matches) return;
+ var rail=$('rail'); if(!rail||rail.__linked) return;
+ rail.__linked=true;
+ function badgeFor(i){
+  for(var k=0;k<areaMk.length;k++){ if(areaMk[k].a.idx.indexOf(i)>=0) return areaMk[k].el; }
+  return null;
+ }
+ function clear(){ document.querySelectorAll('.bub.hot').forEach(function(e){e.classList.remove('hot')}); }
+ rail.addEventListener('mouseover',function(e){
+  var c=e.target.closest&&e.target.closest('.card'); if(!c) return;
+  var i=+c.getAttribute('data-i'); if(isNaN(i)) return;
+  clear(); var b=badgeFor(i); if(b) b.classList.add('hot');
+ });
+ rail.addEventListener('mouseleave',clear);
+}
+
+function syncPanelHead(){
+ var t=document.querySelector('.top'); if(!t) return;
+ document.documentElement.style.setProperty('--topH', Math.round(t.offsetHeight)+'px');
+}
+/* Observed, not timed. Measuring once on load gave 87px for a header that
+   settles at 162px -- the filters had not been built yet -- and the results
+   list started underneath them, which is the exact class of fault this
+   rebuild exists to remove. So the things that actually change height are
+   watched directly, and the measurement is also taken at every point the
+   header can grow: fonts arriving, the page finishing, a resize. Cheap, and
+   it does not depend on one observation landing at the right moment. */
+/* The way out, wired three ways: the button, the backdrop, and Escape.
+   Escape costs nothing and is the first thing anyone on a keyboard tries. */
+function bindSheetClose(){
+ var x=$('sheetX');
+ if(x&&!x.__b){ x.__b=1; x.addEventListener('click',function(e){
+   e.preventDefault(); e.stopPropagation(); closeSheet(); }); }
+ if(!document.__escb){ document.__escb=1;
+  document.addEventListener('keydown',function(e){
+   if(e.key!=='Escape'&&e.key!=='Esc') return;
+   var ov=document.querySelector('.ov.on');
+   if(ov){ var c=ov.querySelector('[id$="Cancel"],.ovcancel'); if(c){c.click();return;} }
+   if(sheet&&sheet.classList.contains('on')){ closeSheet(); }
+  });
+ }
+}
+
+function watchPanelHead(){
+ syncPanelHead();
+ var els=[document.querySelector('.top'),$('chips'),$('wchips')].filter(Boolean);
+ if(window.ResizeObserver){
+  var ro=new ResizeObserver(syncPanelHead);
+  els.forEach(function(e){ ro.observe(e); });
+ }
+ if(window.MutationObserver){
+  var mo=new MutationObserver(function(){ syncPanelHead(); });
+  els.forEach(function(e){ mo.observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']}); });
+ }
+ requestAnimationFrame(syncPanelHead);
+ window.addEventListener('load',syncPanelHead);
+ window.addEventListener('resize',syncPanelHead);
+ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(syncPanelHead);
+}
+
 function paintLogos(){
  var a=$('myLogo'); if(a) a.innerHTML=iroLogo(30);
  var b=$('liLogo'); if(b) b.innerHTML=iroLogo(46);
+ /* The brand on the map itself, bottom left, the way a map's own mark sits
+    there. Kept small and dimmed by CSS so it never fights the map. */
+ var c=$('mapLogo'); if(c){ c.innerHTML=iroLogo(20); c.classList.add('on'); }
+ if(!paintLogos.__watched){paintLogos.__watched=1; watchPanelHead();} else syncPanelHead();
+ bindSheetClose();
+ if(typeof linkListToMap==='function') linkListToMap();
 }
 
 var FORM_URL='';
@@ -3690,9 +3896,11 @@ function openSheet(i){
  }catch(e){}}
  sheet.classList.add('on');scrim.classList.add('on');
  document.body.classList.add('sheeting');
+ if(typeof syncMapPad==='function') syncMapPad();
 }
 function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');
- document.body.classList.remove('sheeting');}
+ document.body.classList.remove('sheeting');
+ if(typeof syncMapPad==='function') syncMapPad();}
 function selectPin(i){
  pinMk.forEach(function(o){o.el.classList.toggle('sel',o.i===i)});
  document.querySelectorAll('.card').forEach(function(c){c.classList.toggle('sel',+c.getAttribute('data-i')===i)});
@@ -4524,7 +4732,7 @@ function renderAll(){
    One delegated pointerdown instead of per-element listeners: the lists and the
    map pins are rebuilt constantly, so anything bound per element would be lost.
    ========================================================================= */
-var TAP_SEL='.tappable,.btn,.tab,.shoot,.chip,.wchip,.card,.item,.ca,.mg,.pk,.gs,.sw,'
+var TAP_SEL='.tappable,.btn,.tab,.shoot,.chip,.wchip,.card,.item,.ca,.mg,.pk,.gs,.sw,.pf-row,.li-acct,'
  +'.lang-opt,.shot,.coursebtn,.extbtn,.rx,.cl,.ovcancel,.search,.seg>div,.hue i,'
  +'.themebtn,.locbtn,.pin,.bub,.onb .start,.onb .skip,.onb .langtop span,.sugg span,.th,.setrow';
 var WIDE_SEL='.search,.shot,.card,.item,.setrow,.ca,.mg,.coursebtn';
