@@ -6,7 +6,13 @@
 <meta name="theme-color" content="#08090C" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="IRO MAP — 色から探す映えスポットの地図">
 <title>IRO MAP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="IRO">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -107,9 +113,38 @@ body[data-theme="light"] .maplibregl-ctrl-attrib{background:rgba(255,255,255,.74
 .bub .b{position:relative;display:flex;align-items:center;justify-content:center;
   filter:drop-shadow(0 8px 20px rgba(0,0,0,.45))}
 .bub .b svg{display:block}
+/* The ring forms rather than appears. Each dot springs out from the centre a
+   few milliseconds after the one before it, so the stagger walks once around
+   the circle: zoom out and a badge visibly gathers its neighbours in, zoom in
+   and the pieces scatter back to their own rings. A hard swap was the whole
+   reason the clustering was invisible.
+   The animation is on the dots, never on .bub -- MapLibre rewrites the marker
+   root's transform every frame and anything animated there swims on a pan. */
+.bub .dots circle{animation:dotIn .42s cubic-bezier(.2,1.25,.4,1) backwards;
+  transform-box:fill-box;transform-origin:center}
+@keyframes dotIn{
+  from{transform:scale(.1);opacity:0}
+  60%{opacity:1}
+  to{transform:scale(1);opacity:1}
+}
+.bub .n{animation:labelIn .5s ease .18s backwards}
+@keyframes labelIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+/* A badge is a button, so it answers the finger. The child carries the press
+   for the same reason the animation does. */
+.bub .b{transition:transform .13s cubic-bezier(.3,.9,.4,1)}
+.bub:active .b{transform:scale(.93)}
+@media(prefers-reduced-motion:reduce){
+  .bub .dots circle,.bub .n{animation:none}
+  .bub .b{transition:none}
+  .bub:active .b{transform:none}
+}
+
 .bub .bubdisc{fill:var(--glass)}
 /* photo colours run pale; a rim keeps every dot legible on either theme */
-.bub .bubdot{stroke:rgba(0,0,0,.34);stroke-width:.6;paint-order:stroke}
+/* The rim defines a dot against its neighbour; its width is written per dot
+   in the markup, in proportion to the dot. A fixed rim was most of a 4px dot
+   and turned the dark half of a palette into black specks. */
+.bub .bubdot{stroke:rgba(0,0,0,.34);paint-order:stroke}
 body[data-theme="light"] .bub .bubdot{stroke:rgba(255,255,255,.55)}
  /* long names ran off the right edge of the phone, so cap and clip */
 .bub .n{max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -512,6 +547,12 @@ body[data-theme="light"] .note{text-shadow:0 1px 2px rgba(255,255,255,.7)}
    the app's own palette instead of shouting in a colour nothing else uses.
    Hidden outright until a form address is set: a button that opens nothing
    is worse than no button. */
+/* The logotype takes its ink from the theme: black on light, white on dark,
+   while the ring keeps the colours the places actually have. */
+.brand{color:var(--tx);line-height:0}
+.brand svg{display:block}
+.brand-c{display:flex;justify-content:center;margin:2px 0 20px}
+#myLogo{margin:2px 0 14px}
 .fb-cta{display:none;position:relative;overflow:hidden;width:100%;
   align-items:center;gap:13px;margin:4px 0 2px;padding:15px 16px;
   border-radius:18px;cursor:pointer;text-align:left;
@@ -754,6 +795,117 @@ body.nomap .themebtn{display:none}
   padding:0 34px;text-align:center;color:#fff;font-size:14px;font-weight:600;line-height:1.75;display:none}
 .cam.err .camerr{display:block}
 .cam.err video,.cam.err .camshut,.cam.err .camguide,.cam.err .camhint{visibility:hidden}
+
+/* =========================================================================
+   DESKTOP
+   A phone is a viewfinder; a desktop is a work surface. So this is not the
+   phone stretched -- the map stops being a screen you switch away from and
+   becomes the desk everything else sits on. Navigation stands up as a rail
+   on the left, the lists float beside it, and a spot opens as a panel on the
+   right where there is finally room to show the photo big next to its
+   palette. Nothing here is a new element: it is the same markup re-seated,
+   so the phone build stays the thing that actually ships.
+   ========================================================================= */
+@media(min-width:1024px){
+  .app{max-width:none}
+
+  /* The map never goes away, whichever tab is lit. */
+  #s-map{display:flex!important;z-index:0}
+  .screen{z-index:2}
+
+  /* Nav stands up on the left. */
+  .tabs{top:0;bottom:0;left:0;right:auto;width:88px;height:auto;padding:18px 0;
+    flex-direction:column;justify-content:flex-start;gap:6px;
+    border-top:none;border-right:1px solid var(--line)}
+  .tab{width:100%;padding:11px 0;border-radius:0;font-size:10.5px;
+    transition:color .16s ease,background .16s ease}
+  .tab.on{background:color-mix(in srgb,var(--tx) 7%,transparent)}
+  .tabs .shoot{order:9;margin-top:14px;width:54px;height:54px}
+
+  /* Lists become a column beside the rail, over the map. */
+  #s-iro,#s-save,#s-my{left:88px;right:auto;width:408px;
+    background:var(--chrome);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+    border-right:1px solid var(--line);box-shadow:24px 0 60px rgba(0,0,0,.30)}
+  .scroll{padding-bottom:36px}
+  .pad{padding:22px 22px 0}
+
+  /* A spot opens on the right, where the photo can be big next to its colours. */
+  .sheet{left:auto;right:0;top:0;bottom:0;width:452px;max-height:none;
+    border-radius:0;border-top:none;border-left:1px solid var(--line);
+    padding-bottom:28px;transform:translateX(102%);
+    box-shadow:-26px 0 64px rgba(0,0,0,.34)}
+  .sheet.on{transform:translateX(0)}
+  .sheet .hero{height:268px;margin:18px 18px 0}
+  .grab{opacity:.5}
+  /* The scrim would grey out the map, which is the one thing worth seeing. */
+  .scrim{background:rgba(0,0,0,.18)}
+
+  /* Map chrome moves to the map's own left edge so the right panel can never
+     cover it, and the spot strip clears the rail. */
+  .themebtn,.locbtn,.cmpbtn{right:auto;left:104px}
+  .locbtn{bottom:84px}
+  .cmpbtn{bottom:132px}
+  .rail{left:104px;right:24px;bottom:22px}
+  /* While a spot is open, the strip and the filter row stop short of the
+     panel instead of sliding under it. */
+  body.sheeting .rail{right:476px}
+  body.sheeting .wchips,body.sheeting .search{max-width:calc(100% - 476px)}
+
+  /* A desktop pointer can ask "what is this?" without committing, which a
+     finger cannot. That is the whole reason hover exists here. */
+  @media(hover:hover){
+    .tab:hover{color:var(--tx);background:color-mix(in srgb,var(--tx) 5%,transparent)}
+    .chip:hover{border-color:color-mix(in srgb,var(--tx) 28%,transparent)}
+    /* transform on .bub itself would fight MapLibre, which rewrites that
+       element's transform every frame -- so the lift lives on the child. */
+    .bub .b{transition:transform .16s cubic-bezier(.22,1,.36,1),filter .16s ease}
+    .bub:hover{z-index:5}
+    .bub:hover .b{transform:scale(1.09);
+      filter:drop-shadow(0 12px 26px rgba(0,0,0,.55))}
+    .bub:hover .n{color:var(--tx)}
+    .fb-cta:hover{transform:translateY(-1px);
+      box-shadow:0 12px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.09)}
+    .shoot:hover{filter:brightness(1.06)}
+  }
+  /* Overlays that own the whole phone become a card on a desk, because a
+     480px column running the full height of a 1440px screen reads as a
+     rendering fault rather than a design. */
+  .onb,.guide{inset:0;max-width:none;margin:0;
+    align-items:center;justify-content:center;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .onb.on{display:flex}
+  .onb>*,.guide>*{width:min(560px,92vw)}
+  .onb .oh{margin-top:0}
+  .onb .ob{padding-bottom:30px}
+  /* Login and the other full-screen panels become a card too. */
+  .ov{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:min(520px,92vw);max-height:84vh;border-radius:22px;
+    border:1px solid var(--line);overflow:hidden;
+    box-shadow:0 36px 90px rgba(0,0,0,.55)}
+  .ov.on{display:flex}
+}
+/* Between a phone and a desk: keep one column, just stop it being a strip. */
+@media(min-width:620px) and (max-width:1023px){
+  .app{max-width:560px}
+}
+
+/* =========================================================================
+   PRESS
+   Every control the thumb can reach answers it. A surface that does not move
+   under the finger reads as broken long before it reads as minimal.
+   ========================================================================= */
+.tab,.chip,.shoot,.themebtn,.locbtn,.cmpbtn{
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .11s cubic-bezier(.3,.9,.4,1),opacity .11s ease}
+.tab:active,.chip:active{transform:scale(.94)}
+.shoot:active{transform:scale(.92)}
+.themebtn:active,.locbtn:active,.cmpbtn:active{transform:scale(.9)}
+@media(prefers-reduced-motion:reduce){
+  .tab,.chip,.shoot,.themebtn,.locbtn,.cmpbtn,.fb-cta{transition:none}
+  .tab:active,.chip:active,.shoot:active,
+  .themebtn:active,.locbtn:active,.cmpbtn:active{transform:none}
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -928,6 +1080,7 @@ body.nomap .themebtn{display:none}
   <div class="scroll">
     <div class="pad">
       <div class="safe-t"></div>
+      <div class="brand" id="myLogo" aria-hidden="true"></div>
       <h1 class="h1" id="myH1">マイページ</h1>
 
       <!-- Top of My page, so it is the first thing anyone sees here. Hidden
@@ -1040,6 +1193,7 @@ body.nomap .themebtn{display:none}
     </div>
   </div>
   <div class="scroll"><div class="pad li-pad">
+    <div class="brand brand-c" id="liLogo" aria-hidden="true"></div>
     <p class="lead" id="liLead"></p>
     <!-- The one line that stops a tester thinking this reached Google. -->
     <div class="li-wip" id="liWip"></div>
@@ -2443,20 +2597,32 @@ function dotRing(colours){
     the time (three to ten) the ring already had room to spare, so raising
     the ceiling grows them without growing the badge much; a crowd still
     shrinks to fit rather than spilling. */
- var rad = 22 + Math.min(16, Math.sqrt(Math.max(0,n-3))*3.2);
+ /* Size. The old ceiling left a full-zoom-out ring at 3px a dot -- specks,
+    not a palette. The ring is allowed to grow further with the crowd and the
+    dots sit closer together, so a big group reads as a continuous band of
+    colour rather than dust. Nothing is ever sampled away: one dot, one spot. */
+ var rad = 22 + Math.min(30, Math.sqrt(Math.max(0,n-3))*3.6);
  var gap = (2*Math.PI*rad)/n;              /* arc length available per dot */
- var d   = Math.max(2.6, Math.min(10.0, gap*0.72));
+ var d   = Math.max(3.6, Math.min(10.0, gap*0.95));
  var cen = rad + d/2 + 3;
  var size= cen*2;
+ /* The stagger walks once around the ring, so a badge that has just taken in
+    its neighbours visibly re-forms instead of blinking into a new shape.
+    Capped, because 58 dots at a fixed step would take most of a second. */
+ var step= Math.min(14, 380/n);
  var svg='<svg width="'+size.toFixed(1)+'" height="'+size.toFixed(1)
    +'" viewBox="0 0 '+size.toFixed(1)+' '+size.toFixed(1)+'" aria-hidden="true">'
-   +'<circle cx="'+cen.toFixed(1)+'" cy="'+cen.toFixed(1)+'" r="'+(cen-1).toFixed(1)+'" class="bubdisc"/>';
+   +'<circle cx="'+cen.toFixed(1)+'" cy="'+cen.toFixed(1)+'" r="'+(cen-1).toFixed(1)+'" class="bubdisc"/>'
+   +'<g class="dots">';
  for(var i=0;i<n;i++){
   var ang=(i/n)*Math.PI*2 - Math.PI/2;
   svg+='<circle cx="'+(cen+Math.cos(ang)*rad).toFixed(1)
       +'" cy="'+(cen+Math.sin(ang)*rad).toFixed(1)
-      +'" r="'+(d/2).toFixed(2)+'" fill="'+colours[i]+'" class="bubdot"/>';
+      +'" r="'+(d/2).toFixed(2)+'" fill="'+colours[i]+'" class="bubdot"'
+      +' stroke-width="'+(d*0.07).toFixed(2)+'"'
+      +' style="animation-delay:'+(i*step).toFixed(0)+'ms"/>';
  }
+ svg+='</g>';
  return svg+'</svg>';
 }
 /* A merged badge borrows the name of its largest member, so it has to admit
@@ -2806,6 +2972,7 @@ function applyI18N(){
  if(typeof renderProfRow==='function') renderProfRow();
  if(typeof renderAcctRow==='function') renderAcctRow();
  if(typeof renderFbRow==='function') renderFbRow();
+ if(typeof paintLogos==='function') paintLogos();
  if(typeof buildLogin==='function'&&$('loginOv').classList.contains('on')) buildLogin();
  if(typeof buildProf==='function'&&$('prof').classList.contains('on')) buildProf();
  setTx('lblDate',t('lblDate'));
@@ -3207,6 +3374,51 @@ var GSI_SRC='https://accounts.google.com/gsi/client';
    new tab rather than in a frame: a form embedded inline brings its own
    styling and its own scrollbar into ours, and makes every visitor load it
    whether they answer or not. */
+/* IRO.
+
+   The O is the map badge: separated points that only together make a letter,
+   which is the whole product in one glyph. So I and R are built the same way
+   -- flat-cut strokes with the joints opened, hard against the soft ring.
+   Below about 40px the joints close, the way a real logotype carries a
+   small-size cut rather than shipping one drawing that falls apart. */
+var LOGO_PAL=["#cd6d80","#b8a45a","#8cb31f","#7cabda","#385bb0","#b18970",
+              "#e2dad8","#cc845f","#5f7f43","#db6473","#6989b7","#c3a456"];
+function iroLogo(H,ink){
+ ink=ink||'currentColor';
+ var st=H>=40, n=H>=72?12:(H>=40?11:(H>=26?9:8));
+ var w=H*0.150, hw=w/2, g=st? w*0.44 : 0;
+ var OS=1.055, dr=hw*1.10, gapIR=H*0.200, gapRO=H*0.085;
+
+ var I='<rect x="0" y="0" width="'+w.toFixed(2)+'" height="'+H.toFixed(2)+'" fill="'+ink+'"/>';
+
+ var bb=H*0.600, br=(bb-hw)/2, bcx=w+H*0.075, wR=bcx+br+hw, jx=st?(w+g):hw;
+ var R='<rect x="0" y="0" width="'+w.toFixed(2)+'" height="'+H.toFixed(2)+'" fill="'+ink+'"/>'
+  +'<path d="M '+jx.toFixed(2)+','+hw.toFixed(2)+' L '+bcx.toFixed(2)+','+hw.toFixed(2)
+  +' A '+br.toFixed(2)+' '+br.toFixed(2)+' 0 0 1 '+bcx.toFixed(2)+','+bb.toFixed(2)
+  +' L '+jx.toFixed(2)+','+bb.toFixed(2)+'" fill="none" stroke="'+ink+'" stroke-width="'+w.toFixed(2)+'"/>'
+  +'<path d="M '+(st?(w+g*0.55):(hw+w*0.25)).toFixed(2)+','+(bb+(st?g:0)).toFixed(2)
+  +' L '+(wR-w*0.30).toFixed(2)+','+H.toFixed(2)+'" fill="none" stroke="'+ink
+  +'" stroke-width="'+w.toFixed(2)+'"/>';
+
+ var wO=H*OS, C=wO/2, RR=(wO-dr*2)/2, oy=(H-wO)/2, O='';
+ for(var i=0;i<n;i++){
+  var a2=(i/n)*2*Math.PI-Math.PI/2;
+  O+='<circle cx="'+(C+Math.cos(a2)*RR).toFixed(2)+'" cy="'+(C+Math.sin(a2)*RR).toFixed(2)
+   +'" r="'+dr.toFixed(2)+'" fill="'+LOGO_PAL[i%12]+'"/>';
+ }
+ var x2=w+gapIR, x3=x2+wR+gapRO, W=x3+wO;
+ var top=Math.min(0,oy), bot=Math.max(H,oy+wO);
+ return '<svg class="iroLogo" width="'+W.toFixed(1)+'" height="'+(bot-top).toFixed(1)
+  +'" viewBox="0 '+top.toFixed(2)+' '+W.toFixed(1)+' '+(bot-top).toFixed(1)
+  +'" role="img" aria-label="IRO"><g>'+I+'</g>'
+  +'<g transform="translate('+x2.toFixed(2)+',0)">'+R+'</g>'
+  +'<g transform="translate('+x3.toFixed(2)+','+oy.toFixed(2)+')">'+O+'</g></svg>';
+}
+function paintLogos(){
+ var a=$('myLogo'); if(a) a.innerHTML=iroLogo(30);
+ var b=$('liLogo'); if(b) b.innerHTML=iroLogo(46);
+}
+
 var FORM_URL='';
 
 function formOn(){ return /^https:\/\/\S+$/.test(FORM_URL); }
@@ -3477,8 +3689,10 @@ function openSheet(i){
    map.easeTo({center:s.ll,zoom:z<14.3?15.2:z,offset:[0,-140],duration:700});
  }catch(e){}}
  sheet.classList.add('on');scrim.classList.add('on');
+ document.body.classList.add('sheeting');
 }
-function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');}
+function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');
+ document.body.classList.remove('sheeting');}
 function selectPin(i){
  pinMk.forEach(function(o){o.el.classList.toggle('sel',o.i===i)});
  document.querySelectorAll('.card').forEach(function(c){c.classList.toggle('sel',+c.getAttribute('data-i')===i)});
