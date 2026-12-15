@@ -3589,8 +3589,11 @@ function iroLogo(H,ink){
   defs='<defs><mask id="'+mid+'" maskUnits="userSpaceOnUse" x="'+f(-w)+'" y="'+f(-w)
    +'" width="'+f(wR+w*2)+'" height="'+f(H+w*2)+'">'
    +'<path d="'+rd+'" fill="none" stroke="#fff" stroke-width="'+f(w)+'"'+cap+'/>'
-   +'<path d="'+rd+'" fill="none" stroke="#000" stroke-width="'+f(w*0.26)
-   +'" stroke-linecap="butt" stroke-dasharray="'+f(w*1.25)+' '+f(w*0.95)+'"/></mask></defs>';
+   /* 線幅・破線・間隔。2026-12-16 に 0.26/1.25/0.95 から変えた。短い破線は
+      46px で「字の欠け」に見えて道に読めなかった。長く少なくすると道になる。
+      tools/iro_geom.py の CL_W / CL_DASH / CL_GAP と同じ数字。必ず両方直す */
+   +'<path d="'+rd+'" fill="none" stroke="#000" stroke-width="'+f(w*0.30)
+   +'" stroke-linecap="butt" stroke-dasharray="'+f(w*2.60)+' '+f(w*1.80)+'"/></mask></defs>';
   R='<rect x="'+f(-w)+'" y="'+f(-w)+'" width="'+f(wR+w*2)+'" height="'+f(H+w*2)
    +'" fill="'+ink+'" mask="url(#'+mid+')"/>';
  }else{
