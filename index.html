@@ -3553,34 +3553,63 @@ function legPath(x0,y0,x1,y1,wd,ink,xmin){
  return '<polygon points="'+pts.map(function(q){
    return q[0].toFixed(2)+','+q[1].toFixed(2); }).join(' ')+'" fill="'+ink+'"/>';
 }
+/* I は小文字の i として読み、その点を地図のピンにする。ピンの形は
+   p5_map.js:130 の .drop と同一の d -- 地図のピンとロゴのピンは同じものである。
+   R は一筆で書ける字なので、1本の道として引く。下から軸を上がり、上を右へ、
+   ボウルを回り、軸へ戻り、脚を下る。ペンを一度も上げない。
+   40px 以上では道の中央線を抜く。破線にすると線が切れて字が壊れるが、
+   中央線は線を切らないので字が残る -- 実物の道路と同じ描き方。
+   40px 未満では中央線を出さない。輪の点が 12/11/9/8 と減るのと同じ閾値。 */
+var IRO_UID=0;
 function iroLogo(H,ink){
  ink=ink||'currentColor';
  var st=H>=40, n=H>=72?12:(H>=40?11:(H>=26?9:8));
- var w=H*0.150, hw=w/2, g=st? w*0.44 : 0;
+ var w=H*0.150, hw=w/2;
  var OS=1.055, dr=hw*1.10, gapIR=H*0.200, gapRO=H*0.085;
+ var f=function(v){ return (+v).toFixed(2); };
 
- var I='<rect x="0" y="0" width="'+w.toFixed(2)+'" height="'+H.toFixed(2)+'" fill="'+ink+'"/>';
+ /* i。点と軸は離す。くっつけると小文字の i に見えない */
+ var ph=H*0.380, pw=ph*(46/55), stem=ph+H*0.075, slot=Math.max(w,pw);
+ var I='<rect x="'+f((slot-w)/2)+'" y="'+f(stem)+'" width="'+f(w)
+  +'" height="'+f(H-stem)+'" fill="'+ink+'"/>'
+  +'<g transform="translate('+f((slot-pw)/2)+',0) scale('+(pw/46).toFixed(4)+')">'
+  +'<path fill-rule="evenodd" fill="'+ink+'" d="'
+  +'M23 2.2C11.4 2.2 2.2 11.4 2.2 23c0 15.2 20.8 34 20.8 34s20.8-18.8 20.8-34C43.8 11.4 34.6 2.2 23 2.2z'
+  +' M14.68,23 A8.32 8.32 0 1 0 31.32,23 A8.32 8.32 0 1 0 14.68,23 Z"/></g>';
 
- var bb=H*0.600, br=(bb-hw)/2, bcx=w+H*0.075, wR=bcx+br+hw, jx=st?(w+g):hw;
- var R='<rect x="0" y="0" width="'+w.toFixed(2)+'" height="'+H.toFixed(2)+'" fill="'+ink+'"/>'
-  +'<path d="M '+jx.toFixed(2)+','+hw.toFixed(2)+' L '+bcx.toFixed(2)+','+hw.toFixed(2)
-  +' A '+br.toFixed(2)+' '+br.toFixed(2)+' 0 0 1 '+bcx.toFixed(2)+','+bb.toFixed(2)
-  +' L '+jx.toFixed(2)+','+bb.toFixed(2)+'" fill="none" stroke="'+ink+'" stroke-width="'+w.toFixed(2)+'"/>'
-  +legPath(st?(w+g*0.55):(hw+w*0.25), bb+(st?g:0), wR-w*0.30, H, w, ink, st?(w+g):null);
+ var bb=H*0.600, br=(bb-hw)/2, bcx=w+H*0.075, wR=bcx+br+hw;
+ var rd='M '+f(hw)+','+f(H-hw)+' L '+f(hw)+','+f(hw)+' L '+f(bcx)+','+f(hw)
+  +' A '+f(br)+' '+f(br)+' 0 0 1 '+f(bcx)+','+f(bb)+' L '+f(hw)+','+f(bb)
+  +' L '+f(wR-w*0.55)+','+f(H-w*0.35);
+ var cap=' stroke-linecap="round" stroke-linejoin="round"';
+ var R, defs='';
+ if(st){
+  /* 中央線は背景色で塗らず mask で本当に抜く。地図や写真の上に乗るので */
+  var mid='iroCL'+(++IRO_UID);
+  defs='<defs><mask id="'+mid+'" maskUnits="userSpaceOnUse" x="'+f(-w)+'" y="'+f(-w)
+   +'" width="'+f(wR+w*2)+'" height="'+f(H+w*2)+'">'
+   +'<path d="'+rd+'" fill="none" stroke="#fff" stroke-width="'+f(w)+'"'+cap+'/>'
+   +'<path d="'+rd+'" fill="none" stroke="#000" stroke-width="'+f(w*0.26)
+   +'" stroke-linecap="butt" stroke-dasharray="'+f(w*1.25)+' '+f(w*0.95)+'"/></mask></defs>';
+  R='<rect x="'+f(-w)+'" y="'+f(-w)+'" width="'+f(wR+w*2)+'" height="'+f(H+w*2)
+   +'" fill="'+ink+'" mask="url(#'+mid+')"/>';
+ }else{
+  R='<path d="'+rd+'" fill="none" stroke="'+ink+'" stroke-width="'+f(w)+'"'+cap+'/>';
+ }
 
  var wO=H*OS, C=wO/2, RR=(wO-dr*2)/2, oy=(H-wO)/2, O='';
  for(var i=0;i<n;i++){
   var a2=(i/n)*2*Math.PI-Math.PI/2;
-  O+='<circle cx="'+(C+Math.cos(a2)*RR).toFixed(2)+'" cy="'+(C+Math.sin(a2)*RR).toFixed(2)
-   +'" r="'+dr.toFixed(2)+'" fill="'+LOGO_PAL[i%12]+'"/>';
+  O+='<circle cx="'+f(C+Math.cos(a2)*RR)+'" cy="'+f(C+Math.sin(a2)*RR)
+   +'" r="'+f(dr)+'" fill="'+LOGO_PAL[i%12]+'"/>';
  }
- var x2=w+gapIR, x3=x2+wR+gapRO, W=x3+wO;
+ var x2=slot+gapIR, x3=x2+wR+gapRO, W=x3+wO;
  var top=Math.min(0,oy), bot=Math.max(H,oy+wO);
  return '<svg class="iroLogo" width="'+W.toFixed(1)+'" height="'+(bot-top).toFixed(1)
-  +'" viewBox="0 '+top.toFixed(2)+' '+W.toFixed(1)+' '+(bot-top).toFixed(1)
-  +'" role="img" aria-label="IRO"><g>'+I+'</g>'
-  +'<g transform="translate('+x2.toFixed(2)+',0)">'+R+'</g>'
-  +'<g transform="translate('+x3.toFixed(2)+','+oy.toFixed(2)+')">'+O+'</g></svg>';
+  +'" viewBox="0 '+f(top)+' '+W.toFixed(1)+' '+(bot-top).toFixed(1)
+  +'" role="img" aria-label="IRO">'+defs+'<g>'+I+'</g>'
+  +'<g transform="translate('+f(x2)+',0)">'+R+'</g>'
+  +'<g transform="translate('+f(x3)+','+f(oy)+')">'+O+'</g></svg>';
 }
 /* The desktop panel stacks a header (search + filters) over a scrolling list.
    The header's height changes with the language and with whether the weather
