@@ -1005,9 +1005,77 @@ body.routing .maplogo{opacity:0}
   .tab:active,.chip:active,.shoot:active,
   .themebtn:active,.locbtn:active,.cmpbtn:active{transform:none}
 }
+
+/* =========================================================================
+   起動のモーションロゴ
+   まず IRO が立つ。i はこのあいだ、ただの縦棒。
+   そのうえで最後に地図のピンが ピンッ と出て、i の点に収まり、字が完成する。
+   ピンはこのアプリが何者かを一言で言う記号なので、決めに置いた。
+   最後の一コマは静止ロゴと同一。尺は 1.70s。短く、くどくないように。触れば途中で終わる。
+   ========================================================================= */
+.ident{position:fixed;inset:0;z-index:200;display:none;
+  align-items:center;justify-content:center;background:var(--bg);
+  touch-action:none;-webkit-tap-highlight-color:transparent}
+.ident.on{display:flex}
+.ident svg{overflow:visible}
+.ident.out{pointer-events:none;animation:idOut .40s cubic-bezier(.4,0,.9,.45) both}
+@keyframes idOut{to{opacity:0;transform:scale(1.045)}}
+
+/* ピンが着いた直後、全体がひと呼吸する */
+.idWrap{animation:idBreath .26s cubic-bezier(.4,0,.2,1) 1.42s both}
+@keyframes idBreath{0%{transform:scale(1)}44%{transform:scale(1.016)}100%{transform:scale(1)}}
+
+/* i の縦棒。下から立つ */
+.idStem{transform-box:fill-box;transform-origin:50% 100%;
+  animation:idStem .20s cubic-bezier(.2,.86,.32,1) both}
+@keyframes idStem{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* R の道。線の長さは JS が測って stroke-dashoffset を当てる */
+@keyframes idRoad{to{stroke-dashoffset:0}}
+
+/* O の輪。210 度だけ回して 0 に帰す。回り切らないぶん余韻が残り、
+   色の並びは素のまま */
+.idRing{transform-box:fill-box;transform-origin:50% 50%;
+  animation:idSpin .64s cubic-bezier(.14,.82,.24,1) .46s both}
+@keyframes idSpin{from{transform:rotate(-210deg)}to{transform:rotate(0)}}
+
+/* 色。輪の中心から出てきて席に着く。少し行き過ぎて戻る */
+.idDot{transform-box:fill-box;transform-origin:50% 50%;
+  animation:idDot .42s cubic-bezier(.2,1.44,.36,1) var(--dly) both}
+@keyframes idDot{
+  from{transform:translate(var(--dx),var(--dy)) scale(0)}
+  to{transform:translate(0,0) scale(1)}}
+
+/* 決め。地図のピンが出て、短く落ちて、つぶれて、弾んで、止まる。
+   伸縮の軸はピンの先端（箱の下端中央）。実際に刺さる点に置く。
+   全体を linear にして、区間ごとに緩急を付けている。一本の
+   cubic-bezier を全区間に掛けると、跳ねが鈍る */
+.idPin{transform-box:fill-box;transform-origin:50% 100%;
+  animation:idPin .42s linear 1.06s both}
+@keyframes idPin{
+  0%{transform:translateY(-165%) scale(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  16%{transform:translateY(-104%) scale(1.06,1.12);animation-timing-function:cubic-bezier(.5,.02,.74,.26)}
+  42%{transform:translateY(0) scale(.96,1.08);animation-timing-function:cubic-bezier(.3,0,.25,1)}
+  53%{transform:translateY(9%) scale(1.28,.74);animation-timing-function:cubic-bezier(.22,.6,.3,1)}
+  68%{transform:translateY(-13%) scale(.94,1.09);animation-timing-function:cubic-bezier(.4,0,.5,1)}
+  82%{transform:translateY(3%) scale(1.05,.95);animation-timing-function:cubic-bezier(.3,.5,.4,1)}
+  92%{transform:translateY(-2%) scale(.99,1.02);animation-timing-function:cubic-bezier(.4,0,.4,1)}
+  100%{transform:translateY(0) scale(1,1)}}
+
+/* 動きを減らす設定。出して、消す。それだけ */
+.ident.rm .idWrap,.ident.rm .idStem,.ident.rm .idPin,
+.ident.rm .idRing,.ident.rm .idDot,.ident.rm .idRoad{animation:none!important}
+.ident.rm{animation:idIn .3s ease both}
+@keyframes idIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .idWrap,.idStem,.idPin,.idRing,.idDot,.idRoad{animation:none!important}
+}
 </style>
 </head>
 <body data-theme="dark">
+
+<!-- ============ IDENT : 起動のモーションロゴ ============ -->
+<div class="ident" id="ident"></div>
 
 <!-- ============ ONBOARD : mode split ============ -->
 <div class="onb" id="onb">
@@ -3561,26 +3629,38 @@ function legPath(x0,y0,x1,y1,wd,ink,xmin){
    中央線は線を切らないので字が残る -- 実物の道路と同じ描き方。
    40px 未満では中央線を出さない。輪の点が 12/11/9/8 と減るのと同じ閾値。 */
 var IRO_UID=0;
+function iroF(v){ return (+v).toFixed(2); }
+/* ピンの輪郭。p5_map.js:130 の .drop と同一の d */
+var IRO_PIN='M23 2.2C11.4 2.2 2.2 11.4 2.2 23c0 15.2 20.8 34 20.8 34s20.8-18.8 20.8-34'
+ +'C43.8 11.4 34.6 2.2 23 2.2z M14.68,23 A8.32 8.32 0 1 0 31.32,23 A8.32 8.32 0 1 0 14.68,23 Z';
+function iroGeo(H){
+ var f=iroF, w=H*0.150, hw=w/2, ph=H*0.380, pw=ph*(46/55);
+ var bb=H*0.600, br=(bb-hw)/2, bcx=w+H*0.075, wR=bcx+br+hw;
+ var g={H:H, w:w, hw:hw, ph:ph, pw:pw, stem:ph+H*0.075, slot:Math.max(w,pw),
+        bb:bb, br:br, bcx:bcx, wR:wR, dr:hw*1.10, wO:H*1.055,
+        st:H>=40, n:H>=40?12:(H>=26?9:8)};
+ g.oy=(H-g.wO)/2; g.x2=g.slot+H*0.200; g.x3=g.x2+g.wR+H*0.085; g.W=g.x3+g.wO;
+ g.top=Math.min(0,g.oy); g.bot=Math.max(H,g.oy+g.wO);
+ /* R の道。一筆で書ける字なので経路になる */
+ g.rd='M '+f(hw)+','+f(H-hw)+' L '+f(hw)+','+f(hw)+' L '+f(bcx)+','+f(hw)
+  +' A '+f(br)+' '+f(br)+' 0 0 1 '+f(bcx)+','+f(bb)+' L '+f(hw)+','+f(bb)
+  +' L '+f(wR-w*0.55)+','+f(H-w*0.35);
+ return g;
+}
 function iroLogo(H,ink){
  ink=ink||'currentColor';
- var st=H>=40, n=H>=72?12:(H>=40?11:(H>=26?9:8));
- var w=H*0.150, hw=w/2;
- var OS=1.055, dr=hw*1.10, gapIR=H*0.200, gapRO=H*0.085;
- var f=function(v){ return (+v).toFixed(2); };
+ var G=iroGeo(H), st=G.st, n=G.n, w=G.w, hw=G.hw, dr=G.dr;
+ var f=iroF;
 
  /* i。点と軸は離す。くっつけると小文字の i に見えない */
- var ph=H*0.380, pw=ph*(46/55), stem=ph+H*0.075, slot=Math.max(w,pw);
+ var ph=G.ph, pw=G.pw, stem=G.stem, slot=G.slot;
  var I='<rect x="'+f((slot-w)/2)+'" y="'+f(stem)+'" width="'+f(w)
   +'" height="'+f(H-stem)+'" fill="'+ink+'"/>'
   +'<g transform="translate('+f((slot-pw)/2)+',0) scale('+(pw/46).toFixed(4)+')">'
-  +'<path fill-rule="evenodd" fill="'+ink+'" d="'
-  +'M23 2.2C11.4 2.2 2.2 11.4 2.2 23c0 15.2 20.8 34 20.8 34s20.8-18.8 20.8-34C43.8 11.4 34.6 2.2 23 2.2z'
-  +' M14.68,23 A8.32 8.32 0 1 0 31.32,23 A8.32 8.32 0 1 0 14.68,23 Z"/></g>';
+  +'<path fill-rule="evenodd" fill="'+ink+'" d="'+IRO_PIN+'"/></g>';
 
- var bb=H*0.600, br=(bb-hw)/2, bcx=w+H*0.075, wR=bcx+br+hw;
- var rd='M '+f(hw)+','+f(H-hw)+' L '+f(hw)+','+f(hw)+' L '+f(bcx)+','+f(hw)
-  +' A '+f(br)+' '+f(br)+' 0 0 1 '+f(bcx)+','+f(bb)+' L '+f(hw)+','+f(bb)
-  +' L '+f(wR-w*0.55)+','+f(H-w*0.35);
+ var bb=G.bb, br=G.br, bcx=G.bcx, wR=G.wR;
+ var rd=G.rd;
  var cap=' stroke-linecap="round" stroke-linejoin="round"';
  var R, defs='';
  if(st){
@@ -3600,19 +3680,89 @@ function iroLogo(H,ink){
   R='<path d="'+rd+'" fill="none" stroke="'+ink+'" stroke-width="'+f(w)+'"'+cap+'/>';
  }
 
- var wO=H*OS, C=wO/2, RR=(wO-dr*2)/2, oy=(H-wO)/2, O='';
+ var wO=G.wO, C=wO/2, RR=(wO-dr*2)/2, oy=G.oy, O='';
  for(var i=0;i<n;i++){
   var a2=(i/n)*2*Math.PI-Math.PI/2;
   O+='<circle cx="'+f(C+Math.cos(a2)*RR)+'" cy="'+f(C+Math.sin(a2)*RR)
    +'" r="'+f(dr)+'" fill="'+LOGO_PAL[i%12]+'"/>';
  }
- var x2=slot+gapIR, x3=x2+wR+gapRO, W=x3+wO;
- var top=Math.min(0,oy), bot=Math.max(H,oy+wO);
+ var x2=G.x2, x3=G.x3, W=G.W;
+ var top=G.top, bot=G.bot;
  return '<svg class="iroLogo" width="'+W.toFixed(1)+'" height="'+(bot-top).toFixed(1)
   +'" viewBox="0 '+f(top)+' '+W.toFixed(1)+' '+(bot-top).toFixed(1)
   +'" role="img" aria-label="IRO">'+defs+'<g>'+I+'</g>'
   +'<g transform="translate('+f(x2)+',0)">'+R+'</g>'
   +'<g transform="translate('+f(x3)+','+f(oy)+')">'+O+'</g></svg>';
+}
+/* 起動のモーションロゴ。静止ロゴと寸法は完全に同じで、
+   部品に名前を付けて個別に動かせるようにしたもの。
+   まず IRO が立ち（i はそのあいだ、ただの縦棒）、最後に地図のピンが
+   ピンッと出て i の点に収まり、字が成る。動きの中身は p1_head.html の
+   @keyframes 側。止まった最後の一コマは iroLogo(H) と同じ形になる。 */
+function iroIdent(H){
+ var G=iroGeo(H), f=iroF, w=G.w, dr=G.dr, n=12, ink='var(--tx)';
+ var mid='idM'+(++IRO_UID);
+
+ /* i。軸は下から伸び、点（ピン）は落ちて弾む */
+ var I='<rect class="idStem" x="'+f((G.slot-w)/2)+'" y="'+f(G.stem)+'" width="'+f(w)
+  +'" height="'+f(H-G.stem)+'" fill="'+ink+'"/>'
+  +'<g class="idPin"><g transform="translate('+f((G.slot-G.pw)/2)+',0) scale('
+  +(G.pw/46).toFixed(4)+')"><path fill-rule="evenodd" fill="'+ink+'" d="'+IRO_PIN+'"/></g></g>';
+
+ /* R。mask の白いパスを stroke-dashoffset で送ると、道が一本に引かれていく。
+    中央線は同じ mask の中にあるので、道が通ったところに標示が付いてくる */
+ var defs='<defs><mask id="'+mid+'" maskUnits="userSpaceOnUse" x="'+f(-w)+'" y="'+f(-w)
+  +'" width="'+f(G.wR+w*2)+'" height="'+f(H+w*2)+'">'
+  +'<path class="idRoad" d="'+G.rd+'" fill="none" stroke="#fff" stroke-width="'+f(w)
+  +'" stroke-linecap="round" stroke-linejoin="round"/>'
+  +'<path d="'+G.rd+'" fill="none" stroke="#000" stroke-width="'+f(w*0.30)
+  +'" stroke-linecap="butt" stroke-dasharray="'+f(w*2.60)+' '+f(w*1.80)+'"/></mask></defs>';
+ var R='<rect x="'+f(-w)+'" y="'+f(-w)+'" width="'+f(G.wR+w*2)+'" height="'+f(H+w*2)
+  +'" fill="'+ink+'" mask="url(#'+mid+')"/>';
+
+ /* O。輪が回りながら、色が中心から出てきて席に着く。
+    透明な当て板で囲いの大きさを固定する。これが無いと点が動くたびに
+    fill-box の箱が変わり、回転の軸がぶれる */
+ var wO=G.wO, C=wO/2, RR=(wO-dr*2)/2;
+ var O='<rect x="0" y="0" width="'+f(wO)+'" height="'+f(wO)+'" fill="none"/>';
+ for(var i=0;i<n;i++){
+  var a2=(i/n)*2*Math.PI-Math.PI/2, cx=C+Math.cos(a2)*RR, cy=C+Math.sin(a2)*RR;
+  O+='<g class="idDot" style="--dx:'+f(C-cx)+'px;--dy:'+f(C-cy)+'px;--dly:'
+   +(0.50+i*0.024).toFixed(3)+'s"><circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(dr)
+   +'" fill="'+LOGO_PAL[i%12]+'"/></g>';
+ }
+ return '<svg class="iroLogo" width="'+G.W.toFixed(1)+'" height="'+(G.bot-G.top).toFixed(1)
+  +'" viewBox="0 '+f(G.top)+' '+G.W.toFixed(1)+' '+(G.bot-G.top).toFixed(1)
+  +'" role="img" aria-label="IRO">'+defs+'<g>'+I+'</g>'
+  +'<g transform="translate('+f(G.x2)+',0)">'+R+'</g>'
+  +'<g transform="translate('+f(G.x3)+','+f(G.oy)+')"><g class="idRing">'+O+'</g></g></svg>';
+}
+
+/* 起動のたびに一度流す。地図はこの裏で読み込まれるので、待たせてはいない。
+   画面に触れれば途中でも消える。動きを減らす設定なら動かず出すだけ。 */
+function playIdent(){
+ var el=$('ident'); if(!el) return;
+ var rm=false; try{ rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+ var vw=window.innerWidth||375, vh=window.innerHeight||640;
+ var H=Math.max(52,Math.min(104,Math.round(Math.min(vw*0.215,vh*0.13))));
+ el.innerHTML='<div class="idWrap">'+iroIdent(H)+'</div>';
+ el.className='ident on'+(rm?' rm':'');
+ var done=false, timer=0;
+ function end(){
+  if(done) return; done=true; clearTimeout(timer);
+  el.classList.add('out');
+  setTimeout(function(){ el.className='ident'; el.innerHTML=''; },460);
+ }
+ el.addEventListener('pointerdown',end);
+ if(rm){ timer=setTimeout(end,900); return; }
+ var road=el.querySelector('.idRoad'), L=0;
+ try{ L=road?road.getTotalLength():0; }catch(e){}
+ if(L){
+  road.style.strokeDasharray=L.toFixed(1)+' '+L.toFixed(1);
+  road.style.strokeDashoffset=L.toFixed(1);
+  road.style.animation='idRoad .58s cubic-bezier(.62,0,.28,1) .14s both';
+ }
+ timer=setTimeout(end,1700);
 }
 /* The desktop panel stacks a header (search + filters) over a scrolling list.
    The header's height changes with the language and with whether the weather
@@ -3685,12 +3835,16 @@ function watchPanelHead(){
  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(syncPanelHead);
 }
 
+/* ロゴはどこでも同じ大きさで出す。場所ごとに 20 / 30 / 46px と変えていた
+   ころは、点が 8 / 9 / 11 個、道の中央線があったり無かったりで、実際に別の
+   マークになっていた。IRO_H を変えれば三つとも変わる。個別に書き替えないこと。
+   この大きさは下げられない。小さくすると R の線が 3px 台になり、
+   中央線を入れると灰色に潰れて道に見えなくなる。 */
+var IRO_H=46;
 function paintLogos(){
- var a=$('myLogo'); if(a) a.innerHTML=iroLogo(30);
- var b=$('liLogo'); if(b) b.innerHTML=iroLogo(46);
- /* The brand on the map itself, bottom left, the way a map's own mark sits
-    there. Kept small and dimmed by CSS so it never fights the map. */
- var c=$('mapLogo'); if(c){ c.innerHTML=iroLogo(20); c.classList.add('on'); }
+ var a=$('myLogo'); if(a) a.innerHTML=iroLogo(IRO_H);
+ var b=$('liLogo'); if(b) b.innerHTML=iroLogo(IRO_H);
+ var c=$('mapLogo'); if(c){ c.innerHTML=iroLogo(IRO_H); c.classList.add('on'); }
  if(!paintLogos.__watched){paintLogos.__watched=1; watchPanelHead();} else syncPanelHead();
  bindSheetClose();
  if(typeof linkListToMap==='function') linkListToMap();
@@ -4772,6 +4926,8 @@ function renderAll(){
  var th=DB.get('theme','dark');
  document.body.setAttribute('data-theme',th);
  $('tc').setAttribute('content',th==='light'?'#FFFFFF':'#08090C');
+ /* テーマを決めた直後に出す。地図の読み込みはこの裏で進む */
+ try{ playIdent(); }catch(e){}
  swSet($('swPhoto'),PHOTO_PINS); swSet($('swPop'),POP_UNLOCK); swSet($('swSea'),SEA_BADGE);
  buildThemeGrid();
  if(!MODE){ onbSel='coord'; applyI18N(); $('onb').classList.add('on'); }
