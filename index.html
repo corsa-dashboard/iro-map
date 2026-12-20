@@ -22,7 +22,7 @@
     地図のロゴはこの値から積むので、セーフエリアがいくつでもカードとの
     あきは 4px のまま。2026-12-20 iPhone でロゴが浮いていた原因。 */
  --railBot:calc(84px + env(safe-area-inset-bottom,0px));
- --railH:100px;        /* カード96px + 台の下padding 4px */
+ --railH:100px;        /* 起動時に実測で上書きする（watchRailH）。これは出るまでの保険 */
 
   --bg:#08090C; --panel:#0F1219; --panel2:#161A22; --line:rgba(255,255,255,.085);
   --tx:#F4F5F7; --tx2:#9298A8; --tx3:#7E838F;
@@ -3958,6 +3958,22 @@ function watchPanelHead(){
    この大きさは下げられない。小さくすると R の線が 3px 台になり、
    中央線を入れると灰色に潰れて道に見えなくなる。 */
 var IRO_H=46;
+/* カードの台の高さは字の折り返しで変わる。375px幅で100px、402px幅で90px。
+   地図のロゴはこの台の上に乗るので、決め打ちの定数だと機種ごとにあきがずれる
+   （実際 iPhone 18 Pro で 4px のはずが 14px になっていた）。実測を CSS 変数に返す。
+   2026-12-20 実機で発覚。*/
+function syncRailH(){
+ var r=document.querySelector('.rail'); if(!r) return;
+ var h=Math.round(r.getBoundingClientRect().height);
+ if(h>0) document.documentElement.style.setProperty('--railH',h+'px');
+}
+function watchRailH(){
+ var r=document.querySelector('.rail'); if(!r) return;
+ syncRailH();
+ try{ new ResizeObserver(syncRailH).observe(r); }
+ catch(e){ window.addEventListener('resize',syncRailH); }
+ window.addEventListener('orientationchange',function(){ setTimeout(syncRailH,250); });
+}
 function paintLogos(){
  var a=$('myLogo'); if(a) a.innerHTML=iroLogo(IRO_H);
  var b=$('liLogo'); if(b) b.innerHTML=iroLogo(IRO_H);
@@ -5066,6 +5082,7 @@ function renderAll(){
   }
  }catch(e){}
  /* 地図も含めて重い仕事が終わってから動かす。かくつきはこれで消える */
+ try{ watchRailH(); }catch(e){}
  if(startIdent) try{ startIdent(); }catch(e){}
 })();
 
