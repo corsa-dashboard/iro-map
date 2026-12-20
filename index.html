@@ -127,6 +127,7 @@ body[data-theme="light"] .maplibregl-ctrl-attrib{background:rgba(255,255,255,.74
   60%{opacity:1}
   to{transform:scale(1);opacity:1}
 }
+.bub.noname .n{display:none}
 .bub .n{animation:labelIn .5s ease .18s backwards}
 @keyframes labelIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 /* A badge is a button, so it answers the finger. The child carries the press
@@ -853,8 +854,14 @@ body.nomap .themebtn{display:none}
 /* The mark on the map. Dimmed, because it is a signature and not a control --
    it has to be legible over a pale street and a dark one without ever being
    the brightest thing on the map. */
-.maplogo{display:none;position:absolute;z-index:5;left:14px;
-  bottom:calc(196px + env(safe-area-inset-bottom,0px));
+/* スマホでは 70%。地図の邪魔をしない大きさにするため。
+   小さくするのは表示だけで、絵は iroLogo(IRO_H) のまま。点の数も道の
+   中央線も他の場所と同じで、マーク自体はどこでも一つ。
+   iroLogo(32) のように小さく生成してはいけない。それだと 40px 未満に
+   なって道の中央線が消え、また別のマークになる。 */
+.maplogo{display:none;position:absolute;z-index:5;left:10px;
+  bottom:calc(188px + env(safe-area-inset-bottom,0px));
+  transform:scale(.55);transform-origin:left bottom;
   color:var(--tx);line-height:0;opacity:.62;pointer-events:none;
   filter:drop-shadow(0 1px 4px rgba(0,0,0,.55));transition:opacity .2s}
 body[data-theme="light"] .maplogo{filter:drop-shadow(0 1px 4px rgba(255,255,255,.9))}
@@ -922,7 +929,8 @@ body.routing .maplogo{opacity:0}
   .routebar{left:auto;right:20px;width:392px;bottom:20px}
   body.sheeting .routebar{right:472px}
   /* brand and the dummy-data note, bottom left of the MAP */
-  .maplogo{display:block;left:508px;bottom:20px}
+  /* PC は縮めない。縮めるのはスマホだけ */
+  .maplogo{display:block;left:508px;bottom:20px;transform:none}
   .note{left:508px;bottom:52px}
 
   /* ---- a spot opens on the right ---- */
@@ -1035,6 +1043,11 @@ body.routing .maplogo{opacity:0}
 
 /* O の輪。210 度だけ回して 0 に帰す。回り切らないぶん余韻が残り、
    色の並びは素のまま */
+/* R の足の輪。道より先に出る。目的地が決まってから道が引かれる */
+.idFoot{transform-box:fill-box;transform-origin:50% 50%;
+  animation:idFoot .30s cubic-bezier(.2,1.5,.4,1) .06s both}
+@keyframes idFoot{from{transform:scale(0)}to{transform:scale(1)}}
+
 .idRing{transform-box:fill-box;transform-origin:50% 50%;
   animation:idSpin .64s cubic-bezier(.14,.82,.24,1) .46s both}
 @keyframes idSpin{from{transform:rotate(-210deg)}to{transform:rotate(0)}}
@@ -1062,13 +1075,21 @@ body.routing .maplogo{opacity:0}
   92%{transform:translateY(-2%) scale(.99,1.02);animation-timing-function:cubic-bezier(.4,0,.4,1)}
   100%{transform:translateY(0) scale(1,1)}}
 
+/* 幕だけ先に出して、動きは止めておくとき。地図の立ち上げは主スレッドを
+   70ms ほど塞ぐので、その最中に動かすとスマホで一度かくつく。
+   止めている間はどの部品も 0% の姿、つまり全部見えない。地の色だけが出る */
+.ident.hold .idWrap,.ident.hold .idStem,.ident.hold .idPin,
+.ident.hold .idRing,.ident.hold .idDot,.ident.hold .idRoad,
+.ident.hold .idFoot{animation-play-state:paused}
+
 /* 動きを減らす設定。出して、消す。それだけ */
 .ident.rm .idWrap,.ident.rm .idStem,.ident.rm .idPin,
-.ident.rm .idRing,.ident.rm .idDot,.ident.rm .idRoad{animation:none!important}
+.ident.rm .idRing,.ident.rm .idDot,.ident.rm .idRoad,
+.ident.rm .idFoot{animation:none!important}
 .ident.rm{animation:idIn .3s ease both}
 @keyframes idIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
-  .idWrap,.idStem,.idPin,.idRing,.idDot,.idRoad{animation:none!important}
+  .idWrap,.idStem,.idPin,.idRing,.idDot,.idRoad,.idFoot{animation:none!important}
 }
 </style>
 </head>
@@ -2759,61 +2780,77 @@ function pinEl(i){
   +'</div>';
  return el;
 }
-/* One dot, one spot.
+/* 丸は段で大きくなる。点は小さくしない。
 
-   The count used to be a numeral with a 件 after it and a little pill hanging
-   off the bottom saying 集中 -- which it said even where a single spot sat.
-   Three stacked things to read a number. Now the ring of dots IS the number,
-   and each dot wears the colour its own photo actually has, so the badge says
-   how many and what they look like in one glance.
+   段は 1 / 3 / 6 / 12。相当引いて日本列島が見えるあたり（zoom 6 未満）でだけ
+   24 まで。2026-12-20 社長決定。
 
-   Past twelve the ring would crowd, so a second ring starts inside; past
-   twenty-four we show an even sample across the colours rather than lie about
-   one-to-one. Tapping still gives the exact figure. */
+   前は「1点1スポット」で件数を点の数そのもので表していた。そのせいで
+   件数が増えるほど点が痩せ（下限 3.6px ＝ ただの砂）、輪じたいも膨らんで
+   最大 108px になり、2つ出ただけで地図が埋まっていた。拡大すると分裂して
+   数が増え、さらに重なった。大きさを固定することと 1点1スポットは
+   同時に成り立たないので、件数のほうを捨てた。正確な件数はラベルの
+   「◯◯ ほか」とタップ先にある。
+
+   直径: 1件 22px / 〜3件 24px / 〜6件 32px / 7件以上 50px / 引き切って 85px。
+   前は 60〜108px だった。 */
+var RING_STEPS=[1,3,6,12];
+var RING_FAR=24;          /* 日本列島が見える引きでだけ使う段 */
+var RING_FAR_ZOOM=6;
+var RING_DOT=7.0;         /* 点の直径。どの段でも変わらない */
+var RING_K=1.35;          /* 隣の点とのあき。1.0 なら触れる */
+
+function ringCap(n,z){
+ for(var i=0;i<RING_STEPS.length;i++) if(n<=RING_STEPS[i]) return RING_STEPS[i];
+ return (z<RING_FAR_ZOOM) ? RING_FAR : RING_STEPS[RING_STEPS.length-1];
+}
+function ringRad(cap){
+ return cap<=1 ? 0 : (RING_DOT*RING_K)/(2*Math.sin(Math.PI/cap));
+}
+function ringDia(cap){
+ return cap<=1 ? 22 : (ringRad(cap)+RING_DOT/2+3)*2;
+}
+/* ズームが段を変えるので、再グループの要否を見る印にもズームを混ぜる。
+   これが無いと、まとまり方が同じまま段だけ変わるとき塗り直されない */
+function clusterSigOf(g,z){
+ return (z<RING_FAR_ZOOM?'F|':'')
+   +g.map(function(a){return a.n+':'+a.idx.length+':'+a.idx[0]+(a.mute?'m':'')}).join('|');
+}
 function dotRing(colours){
  var n=colours.length; if(!n) return '';
- /* One ring, always. A second inner ring made the badge a different shape
-    rather than a fuller one, so it read as another kind of object every time
-    the zoom crossed the threshold. Here the ring never changes shape: the
-    dots shrink to fit, and a crowd simply becomes a beaded band of colour,
-    which is what "a lot of them" should look like. Nothing is sampled away
-    either -- every spot still gets its own dot. */
- /* Dots about twice the old size. For the counts actually on screen most of
-    the time (three to ten) the ring already had room to spare, so raising
-    the ceiling grows them without growing the badge much; a crowd still
-    shrinks to fit rather than spilling. */
- /* Size. The old ceiling left a full-zoom-out ring at 3px a dot -- specks,
-    not a palette. The ring is allowed to grow further with the crowd and the
-    dots sit closer together, so a big group reads as a continuous band of
-    colour rather than dust. Nothing is ever sampled away: one dot, one spot. */
- var rad = 22 + Math.min(30, Math.sqrt(Math.max(0,n-3))*3.6);
- var gap = (2*Math.PI*rad)/n;              /* arc length available per dot */
- var d   = Math.max(3.6, Math.min(10.0, gap*0.95));
- var cen = rad + d/2 + 3;
- var size= cen*2;
- /* The stagger walks once around the ring, so a badge that has just taken in
-    its neighbours visibly re-forms instead of blinking into a new shape.
-    Capped, because 58 dots at a fixed step would take most of a second. */
- var step= Math.min(14, 380/n);
+ var z=(typeof map!=='undefined'&&map)?map.getZoom():12;
+ var cap=ringCap(n,z), shown=Math.min(n,cap);
+ var d=RING_DOT, rad=ringRad(cap), cen=rad+d/2+3;
+ /* 1件のときは輪にせず真ん中に1つ。輪の上に1つだけだと壊れて見える */
+ if(shown===1){ d=RING_DOT*1.55; rad=0; cen=11; }
+ var size=cen*2;
+ /* 段に収まらない分は間引く。先頭から12件ではなく全体から等間隔に取るので、
+    輪はその地区ぜんぶの色を表す */
+ var pick=[],i;
+ for(i=0;i<shown;i++) pick.push(colours[Math.floor(i*n/shown)]);
+ /* ずらしは輪を一周する。隣を取り込んだ輪が、別の形に瞬間移動するのでなく
+    組み直されて見える */
+ var step=Math.min(14, 380/shown);
  var svg='<svg width="'+size.toFixed(1)+'" height="'+size.toFixed(1)
    +'" viewBox="0 0 '+size.toFixed(1)+' '+size.toFixed(1)+'" aria-hidden="true">'
-   +'<circle cx="'+cen.toFixed(1)+'" cy="'+cen.toFixed(1)+'" r="'+(cen-1).toFixed(1)+'" class="bubdisc"/>'
-   +'<g class="dots">';
- for(var i=0;i<n;i++){
-  var ang=(i/n)*Math.PI*2 - Math.PI/2;
-  svg+='<circle cx="'+(cen+Math.cos(ang)*rad).toFixed(1)
-      +'" cy="'+(cen+Math.sin(ang)*rad).toFixed(1)
-      +'" r="'+(d/2).toFixed(2)+'" fill="'+colours[i]+'" class="bubdot"'
+   +'<circle cx="'+cen.toFixed(1)+'" cy="'+cen.toFixed(1)+'" r="'+(cen-1).toFixed(1)
+   +'" class="bubdisc"/><g class="dots">';
+ for(i=0;i<shown;i++){
+  var ang=(i/shown)*Math.PI*2 - Math.PI/2;
+  var cx=(shown===1)?cen:cen+Math.cos(ang)*rad;
+  var cy=(shown===1)?cen:cen+Math.sin(ang)*rad;
+  svg+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)
+      +'" r="'+(d/2).toFixed(2)+'" fill="'+pick[i]+'" class="bubdot"'
       +' stroke-width="'+(d*0.07).toFixed(2)+'"'
       +' style="animation-delay:'+(i*step).toFixed(0)+'ms"/>';
  }
- svg+='</g>';
- return svg+'</svg>';
+ return svg+'</g></svg>';
 }
 /* A merged badge borrows the name of its largest member, so it has to admit
    that the rest are in there too -- labelling all of Tokyo 渋谷・原宿 is a lie
    the user would catch the moment they zoomed in. */
 function areaLabel(a){
+ if(a.mute) return '';          /* 同じ地区名の丸が何個も出るので、名前は1つだけ */
  var base=(LANG==='ja'?a.n:a.en);
  return (a.src && a.src.length>1) ? base+' '+t('areaMore') : base;
 }
@@ -2829,7 +2866,9 @@ function paintArea(el,a,idxs){
  var list=allSpots();
  var colours=idxs.map(function(i){ var s=list[i]; var c=cols(s); return (c&&c[0])||'#8a8f99'; });
  el.querySelector('.b').innerHTML=dotRing(colours);
- el.querySelector('.n').textContent=areaLabel(a);
+ var lab=areaLabel(a);
+ el.querySelector('.n').textContent=lab;
+ el.classList.toggle('noname',!lab);
 }
 
 function spotsGeo(){
@@ -3004,38 +3043,80 @@ function rebuildPins(){
    each other on screen, and split again on the way in. The threshold is a
    ground distance derived from the zoom, not a pixel measured during the pan,
    so panning never re-groups anything and the badges stay put. */
+/* 合体する距離。丸が実際に重なるぶんだけ。
+
+   2026-12-20 まで 96px 固定だった。丸が 60〜108px あった頃の数字で、
+   丸を 22〜50px に縮めたあともそのままだったので、重なってもいないのに
+   吸い込んでいた。いまは段の丸の直径から出す。 */
 function mergeKm(z){
- /* metres per pixel at Tokyo's latitude, times the width we refuse to overlap */
  var mpp=156543.03392*Math.cos(35.66*Math.PI/180)/Math.pow(2,z);
- return (mpp*96)/1000;
+ return (mpp*(ringDia(ringCap(1e9,z))+12))/1000;
+}
+/* 丸の単位はスポット1件。地区ではない。
+
+   2026-12-20 まで、固定の8地区を単位にまとめていた。だから地図に出る丸は
+   どうやっても最大8個で、引くと1個に吸い込まれた。1個の丸は分布がゼロ
+   ということで、地図が「どこに何があるか」を言わなくなる。
+
+   いまはスポット1件ずつが種で、2つの丸が画面の上で実際に重なるときだけ
+   寄せる。しきい値はその2つの丸の実寸から出すので、1件どうしは 22px、
+   12件どうしなら 50px まで近づかないと合体しない。さらに段（12、
+   アホみたいに引いたときだけ24）を1つの丸が持てる上限にしてあるので、
+   いっぱいになった丸はもう隣を飲まない。1も3も6も12も地図の上に同時に
+   散らばる。社長指示「13612を分布すること」。 */
+function seedUnits(){
+ var list=allSpots(), out=[];
+ list.forEach(function(s,i){
+  if(!approved(s)) return;
+  var nm={}, en2={};
+  nm[s.ar]=1; en2[s.ar]=s.are||s.ar;
+  out.push({n:s.ar, en:s.are||s.ar, ll:[s.ll[0],s.ll[1]], idx:[i], h:s.h||0,
+            sv:s.sv||0, vw:s.vw||0, rt:s.rt||0, up:s.up||0,
+            anime:(s.c==='anime')?1:0, riseRate:0, lead:1, nm:nm, en2:en2, src:[s.ar]});
+ });
+ return out;
 }
 function clusterAreas(z){
- var g=AREA.map(function(a){
-  return {n:a.n,en:a.en,ll:[a.ll[0],a.ll[1]],idx:a.idx.slice(),
-          anime:a.anime,sv:a.sv,vw:a.vw,rt:a.rt,up:a.up,riseRate:a.riseRate,
-          lead:a.idx.length,src:[a]};
- });
- var lim=mergeKm(z), moved=true;
+ var cap=ringCap(1e9,z);
+ var mpp=156543.03392*Math.cos(35.66*Math.PI/180)/Math.pow(2,z);
+ var g=seedUnits(), moved=true;
  while(moved && g.length>1){
   moved=false;
   outer:
   for(var i=0;i<g.length;i++){
    for(var j=i+1;j<g.length;j++){
-    if(hav(g[i].ll,g[j].ll)>lim) continue;
-    /* the bigger member lends the pair its name -- a cluster with no label
-       is worse than one named after the place most of it is in */
-    var big = g[j].lead>g[i].lead ? g[j] : g[i];
     var a=g[i], b=g[j], na=a.idx.length, nb=b.idx.length;
+    if(na+nb>cap) continue;                      /* 段を超えては飲まない */
+    /* 実際に重なるぶんだけ。丸の大きさは中の件数で決まるので、
+       しきい値もその2つの丸の大きさから出す */
+    var need=(ringDia(ringCap(na,z))+ringDia(ringCap(nb,z)))/2+10;
+    if(hav(a.ll,b.ll) > (mpp*need)/1000) continue;
     a.ll=[(a.ll[0]*na+b.ll[0]*nb)/(na+nb),(a.ll[1]*na+b.ll[1]*nb)/(na+nb)];
     a.idx=a.idx.concat(b.idx);
-    a.anime+=b.anime; a.sv+=b.sv; a.vw+=b.vw; a.rt+=b.rt; a.up+=b.up;
-    a.n=big.n; a.en=big.en; a.lead=Math.max(a.lead,b.lead);
-    a.src=a.src.concat(b.src);
+    a.h+=b.h; a.anime+=b.anime; a.sv+=b.sv; a.vw+=b.vw; a.rt+=b.rt; a.up+=b.up;
+    for(var k in b.nm) a.nm[k]=(a.nm[k]||0)+b.nm[k];
+    for(var k2 in b.en2) if(!a.en2[k2]) a.en2[k2]=b.en2[k2];
     a.riseRate=Math.min(1,a.up/(a.idx.length*1.15));
     g.splice(j,1); moved=true; break outer;
    }
   }
  }
+ /* 名前は、その丸がいちばん多く含んでいる地区の名前。
+    またいでいれば areaLabel が「ほか」を足す */
+ g.forEach(function(a){
+  var keys=Object.keys(a.nm), best=keys[0], bn=-1;
+  keys.forEach(function(k){ if(a.nm[k]>bn){ bn=a.nm[k]; best=k; } });
+  a.n=best; a.en=a.en2[best]||best; a.lead=bn; a.src=keys;
+  a.riseRate=Math.min(1,a.up/(a.idx.length*1.15));
+ });
+ /* 同じ地区に丸がいくつも立つので、名前はその地区をいちばん多く持つ
+    1つにだけ出す。残りは名前なしの丸として散る。地図は名前の一覧ではない */
+ var top={};
+ g.forEach(function(a){
+  var c=a.nm[a.n]||0;
+  if(!top[a.n] || c>top[a.n].c) top[a.n]={c:c,a:a};
+ });
+ g.forEach(function(a){ a.mute=(top[a.n].a!==a); });
  return g;
 }
 
@@ -3046,7 +3127,7 @@ function rebuildAreas(){
  buildAreas();
  var z=map?map.getZoom():12;
  var g=clusterAreas(z);
- clusterSig=g.map(function(a){return a.n+':'+a.idx.length}).join('|');
+ clusterSig=clusterSigOf(g,z);
  g.forEach(function(a){
   var el=areaEl(a);
   var mk=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(a.ll).addTo(map);
@@ -3056,9 +3137,9 @@ function rebuildAreas(){
 /* Re-group only when the zoom actually changes the answer. */
 function reclusterIfNeeded(){
  if(!map) return false;
- var g=clusterAreas(map.getZoom());
- var sig=g.map(function(a){return a.n+':'+a.idx.length}).join('|');
- if(sig===clusterSig) return false;
+ var z=map.getZoom();
+ var g=clusterAreas(z);
+ if(clusterSigOf(g,z)===clusterSig) return false;
  rebuildAreas();
  return true;
 }
@@ -3633,52 +3714,67 @@ function iroF(v){ return (+v).toFixed(2); }
 /* ピンの輪郭。p5_map.js:130 の .drop と同一の d */
 var IRO_PIN='M23 2.2C11.4 2.2 2.2 11.4 2.2 23c0 15.2 20.8 34 20.8 34s20.8-18.8 20.8-34'
  +'C43.8 11.4 34.6 2.2 23 2.2z M14.68,23 A8.32 8.32 0 1 0 31.32,23 A8.32 8.32 0 1 0 14.68,23 Z';
+/* ロゴの寸法。静止の iroLogo() と起動の iroIdent() が共有する。
+   tools/iro_geom.py の metrics() と同じ数字。必ず両方直すこと。
+
+   2026-12-20 R を作り替えた。前は道を破線の中央線で抜いていたが、社長が
+   送った参考案の方向に合わせ、無地の1本のストロークにし、軸の足を
+   「穴のあいた輪」で終わらせた。i のピンの穴と同じ motif で、道の終わり
+   ＝目的地を表す。寸法は送られた画像を実測して起こしてある。
+   線幅は社長が 0.146 H（太い）を選択。字間は公開版のまま。 */
 function iroGeo(H){
- var f=iroF, w=H*0.150, hw=w/2, ph=H*0.380, pw=ph*(46/55);
- var bb=H*0.600, br=(bb-hw)/2, bcx=w+H*0.075, wR=bcx+br+hw;
- var g={H:H, w:w, hw:hw, ph:ph, pw:pw, stem:ph+H*0.075, slot:Math.max(w,pw),
-        bb:bb, br:br, bcx:bcx, wR:wR, dr:hw*1.10, wO:H*1.055,
-        st:H>=40, n:H>=40?12:(H>=26?9:8)};
- g.oy=(H-g.wO)/2; g.x2=g.slot+H*0.200; g.x3=g.x2+g.wR+H*0.085; g.W=g.x3+g.wO;
+ var f=iroF, w=H*0.146, hw=w/2;
+ var ph=H*0.380, pw=ph*(46/55);          /* i の点＝地図のピン */
+ var stem=ph+H*0.075;                    /* 軸の上端。点とは離す */
+ var slot=Math.max(w,pw);
+ /* R。足の輪。外径と穴は線幅に対する比なので、太さを変えても壊れない */
+ var rR=w*0.81, rH=w*0.46, sx=rR, cy=H-rR;
+ var Ty=hw, By=H*0.472, Rb=(By-Ty)/2,
+     Cx=H*0.410, Ex=H*0.642, Ey=H*0.940;
+ /* ボウルの戻りが止まる所。軸には触れない -- その隙間がこの R の見どころ。
+    H の定数にすると線を太くしたとき隙間が潰れてヘアラインになるので、
+    線幅から出す。隙間はいつも線の半分。参考画像の実測もちょうど 0.50w */
+ var Lx=sx+w*1.5;
+ var g={H:H, w:w, hw:hw, ph:ph, pw:pw, stem:stem, slot:slot,
+        rR:rR, rH:rH, sx:sx, cy:cy, wR:Ex+hw,
+        /* O は現状のまま。線幅に連動させると太さを変えた時に点まで動く */
+        dr:H*0.0825, wO:H*1.055, n:12};
+ g.oy=(H-g.wO)/2; g.x2=slot+H*0.200; g.x3=g.x2+g.wR+H*0.085; g.W=g.x3+g.wO;
  g.top=Math.min(0,g.oy); g.bot=Math.max(H,g.oy+g.wO);
- /* R の道。一筆で書ける字なので経路になる */
- g.rd='M '+f(hw)+','+f(H-hw)+' L '+f(hw)+','+f(hw)+' L '+f(bcx)+','+f(hw)
-  +' A '+f(br)+' '+f(br)+' 0 0 1 '+f(bcx)+','+f(bb)+' L '+f(hw)+','+f(bb)
-  +' L '+f(wR-w*0.55)+','+f(H-w*0.35);
+ /* 一筆。足の輪の中心から、軸を上り、天を右へ、半円で下り、
+    左へ戻って（軸には触れない）、脚へ折れる */
+ g.rd='M '+f(sx)+','+f(cy)+' L '+f(sx)+','+f(Ty)+' L '+f(Cx)+','+f(Ty)
+  +' A '+f(Rb)+' '+f(Rb)+' 0 0 1 '+f(Cx)+','+f(By)+' L '+f(Lx)+','+f(By)
+  +' L '+f(Ex)+','+f(Ey);
  return g;
 }
 function iroLogo(H,ink){
  ink=ink||'currentColor';
- var G=iroGeo(H), st=G.st, n=G.n, w=G.w, hw=G.hw, dr=G.dr;
+ var G=iroGeo(H), n=G.n, w=G.w, hw=G.hw, dr=G.dr;
  var f=iroF;
 
- /* i。点と軸は離す。くっつけると小文字の i に見えない */
+ /* i。点と軸は離す。くっつけると小文字の i に見えない。
+    軸の端はまる（rx=hw）。ピンも穴も足の輪も点も、このマークは全部まるい。
+    ここだけ四角にすると i だけ別物に見え、小さいとき線が太く見える。
+    四角に戻すなら rx を 0 にするだけ。 */
  var ph=G.ph, pw=G.pw, stem=G.stem, slot=G.slot;
  var I='<rect x="'+f((slot-w)/2)+'" y="'+f(stem)+'" width="'+f(w)
-  +'" height="'+f(H-stem)+'" fill="'+ink+'"/>'
+  +'" height="'+f(H-stem)+'" rx="'+f(hw)+'" fill="'+ink+'"/>'
   +'<g transform="translate('+f((slot-pw)/2)+',0) scale('+(pw/46).toFixed(4)+')">'
   +'<path fill-rule="evenodd" fill="'+ink+'" d="'+IRO_PIN+'"/></g>';
 
- var bb=G.bb, br=G.br, bcx=G.bcx, wR=G.wR;
- var rd=G.rd;
- var cap=' stroke-linecap="round" stroke-linejoin="round"';
- var R, defs='';
- if(st){
-  /* 中央線は背景色で塗らず mask で本当に抜く。地図や写真の上に乗るので */
-  var mid='iroCL'+(++IRO_UID);
-  defs='<defs><mask id="'+mid+'" maskUnits="userSpaceOnUse" x="'+f(-w)+'" y="'+f(-w)
-   +'" width="'+f(wR+w*2)+'" height="'+f(H+w*2)+'">'
-   +'<path d="'+rd+'" fill="none" stroke="#fff" stroke-width="'+f(w)+'"'+cap+'/>'
-   /* 線幅・破線・間隔。2026-12-16 に 0.26/1.25/0.95 から変えた。短い破線は
-      46px で「字の欠け」に見えて道に読めなかった。長く少なくすると道になる。
-      tools/iro_geom.py の CL_W / CL_DASH / CL_GAP と同じ数字。必ず両方直す */
-   +'<path d="'+rd+'" fill="none" stroke="#000" stroke-width="'+f(w*0.30)
-   +'" stroke-linecap="butt" stroke-dasharray="'+f(w*2.60)+' '+f(w*1.80)+'"/></mask></defs>';
-  R='<rect x="'+f(-w)+'" y="'+f(-w)+'" width="'+f(wR+w*2)+'" height="'+f(H+w*2)
-   +'" fill="'+ink+'" mask="url(#'+mid+')"/>';
- }else{
-  R='<path d="'+rd+'" fill="none" stroke="'+ink+'" stroke-width="'+f(w)+'"'+cap+'/>';
- }
+ /* R。足の輪の穴は背景色で塗らず mask で本当に抜く。
+    地図や写真の上に乗るので、塗りでは誤魔化せない */
+ var wR=G.wR, mid='iroR'+(++IRO_UID), pad=w*2, bw=wR+pad*2, bh=H+pad*2;
+ var defs='<defs><mask id="'+mid+'" maskUnits="userSpaceOnUse" x="'+f(-pad)+'" y="'+f(-pad)
+  +'" width="'+f(bw)+'" height="'+f(bh)+'">'
+  +'<path d="'+G.rd+'" fill="none" stroke="#fff" stroke-width="'+f(w)
+  +'" stroke-linecap="round" stroke-linejoin="round"/>'
+  +'<circle cx="'+f(G.sx)+'" cy="'+f(G.cy)+'" r="'+f(G.rR)+'" fill="#fff"/>'
+  +'<circle cx="'+f(G.sx)+'" cy="'+f(G.cy)+'" r="'+f(G.rH)+'" fill="#000"/>'
+  +'</mask></defs>';
+ var R='<rect x="'+f(-pad)+'" y="'+f(-pad)+'" width="'+f(bw)+'" height="'+f(bh)
+  +'" fill="'+ink+'" mask="url(#'+mid+')"/>';
 
  var wO=G.wO, C=wO/2, RR=(wO-dr*2)/2, oy=G.oy, O='';
  for(var i=0;i<n;i++){
@@ -3705,19 +3801,22 @@ function iroIdent(H){
 
  /* i。軸は下から伸び、点（ピン）は落ちて弾む */
  var I='<rect class="idStem" x="'+f((G.slot-w)/2)+'" y="'+f(G.stem)+'" width="'+f(w)
-  +'" height="'+f(H-G.stem)+'" fill="'+ink+'"/>'
+  +'" height="'+f(H-G.stem)+'" rx="'+f(G.hw)+'" fill="'+ink+'"/>'
   +'<g class="idPin"><g transform="translate('+f((G.slot-G.pw)/2)+',0) scale('
   +(G.pw/46).toFixed(4)+')"><path fill-rule="evenodd" fill="'+ink+'" d="'+IRO_PIN+'"/></g></g>';
 
- /* R。mask の白いパスを stroke-dashoffset で送ると、道が一本に引かれていく。
-    中央線は同じ mask の中にあるので、道が通ったところに標示が付いてくる */
- var defs='<defs><mask id="'+mid+'" maskUnits="userSpaceOnUse" x="'+f(-w)+'" y="'+f(-w)
-  +'" width="'+f(G.wR+w*2)+'" height="'+f(H+w*2)+'">'
+ /* R。まず足の輪が出る（目的地）。そこから mask の白いパスを
+    stroke-dashoffset で送ると、道がその輪から一本に引かれていく。
+    輪も mask の中にあるので、本当に穴が空いたまま育つ */
+ var pad=w*2, bw=G.wR+pad*2, bh=H+pad*2;
+ var defs='<defs><mask id="'+mid+'" maskUnits="userSpaceOnUse" x="'+f(-pad)+'" y="'+f(-pad)
+  +'" width="'+f(bw)+'" height="'+f(bh)+'">'
   +'<path class="idRoad" d="'+G.rd+'" fill="none" stroke="#fff" stroke-width="'+f(w)
   +'" stroke-linecap="round" stroke-linejoin="round"/>'
-  +'<path d="'+G.rd+'" fill="none" stroke="#000" stroke-width="'+f(w*0.30)
-  +'" stroke-linecap="butt" stroke-dasharray="'+f(w*2.60)+' '+f(w*1.80)+'"/></mask></defs>';
- var R='<rect x="'+f(-w)+'" y="'+f(-w)+'" width="'+f(G.wR+w*2)+'" height="'+f(H+w*2)
+  +'<g class="idFoot"><circle cx="'+f(G.sx)+'" cy="'+f(G.cy)+'" r="'+f(G.rR)+'" fill="#fff"/>'
+  +'<circle cx="'+f(G.sx)+'" cy="'+f(G.cy)+'" r="'+f(G.rH)+'" fill="#000"/></g>'
+  +'</mask></defs>';
+ var R='<rect x="'+f(-pad)+'" y="'+f(-pad)+'" width="'+f(bw)+'" height="'+f(bh)
   +'" fill="'+ink+'" mask="url(#'+mid+')"/>';
 
  /* O。輪が回りながら、色が中心から出てきて席に着く。
@@ -3738,15 +3837,18 @@ function iroIdent(H){
   +'<g transform="translate('+f(G.x3)+','+f(G.oy)+')"><g class="idRing">'+O+'</g></g></svg>';
 }
 
-/* 起動のたびに一度流す。地図はこの裏で読み込まれるので、待たせてはいない。
-   画面に触れれば途中でも消える。動きを減らす設定なら動かず出すだけ。 */
-function playIdent(){
- var el=$('ident'); if(!el) return;
+/* 幕を先に出し、動きは止めたまま返す。地図の立ち上げは主スレッドを
+   70ms ほど塞ぐので、その最中に動かすとスマホで一度かくつく。
+   幕の裏なので地図はまだ誰にも見えていない。重い仕事を全部すませてから、
+   返った関数で動かす。そうすればモーションは空いたスレッドで最初から流れる。
+   画面に触れればいつでも終わる。動きを減らす設定なら動かさず出すだけ。 */
+function armIdent(){
+ var el=$('ident'); if(!el||typeof iroIdent!=='function') return null;
  var rm=false; try{ rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
  var vw=window.innerWidth||375, vh=window.innerHeight||640;
  var H=Math.max(52,Math.min(104,Math.round(Math.min(vw*0.215,vh*0.13))));
  el.innerHTML='<div class="idWrap">'+iroIdent(H)+'</div>';
- el.className='ident on'+(rm?' rm':'');
+ el.className='ident on hold'+(rm?' rm':'');
  var done=false, timer=0;
  function end(){
   if(done) return; done=true; clearTimeout(timer);
@@ -3754,15 +3856,23 @@ function playIdent(){
   setTimeout(function(){ el.className='ident'; el.innerHTML=''; },460);
  }
  el.addEventListener('pointerdown',end);
- if(rm){ timer=setTimeout(end,900); return; }
- var road=el.querySelector('.idRoad'), L=0;
- try{ L=road?road.getTotalLength():0; }catch(e){}
- if(L){
-  road.style.strokeDasharray=L.toFixed(1)+' '+L.toFixed(1);
-  road.style.strokeDashoffset=L.toFixed(1);
-  road.style.animation='idRoad .58s cubic-bezier(.62,0,.28,1) .14s both';
- }
- timer=setTimeout(end,1700);
+ return function start(){
+  if(done) return;
+  if(rm){ el.classList.remove('hold'); timer=setTimeout(end,900); return; }
+  var road=el.querySelector('.idRoad'), L=0;
+  try{ L=road?road.getTotalLength():0; }catch(e){}
+  if(L){
+   road.style.strokeDasharray=L.toFixed(1)+' '+L.toFixed(1);
+   road.style.strokeDashoffset=L.toFixed(1);
+   road.style.animation='idRoad .58s cubic-bezier(.62,0,.28,1) .14s both';
+  }
+  /* 2フレーム待つ。1枚目は幕自体と地図の最初の描画に使われる */
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+   if(done) return;
+   el.classList.remove('hold');
+   timer=setTimeout(end,1700);
+  });});
+ };
 }
 /* The desktop panel stacks a header (search + filters) over a scrolling list.
    The header's height changes with the language and with whether the weather
@@ -4696,9 +4806,11 @@ document.addEventListener('click',function(e){
  if(cd){openSheet(+cd.getAttribute('data-i'));return;}
  var b=e.target.closest('.bub');
  if(b&&map){
-  var nm=b.getAttribute('data-a');
-  for(var j=0;j<AREA.length;j++){ if(AREA[j].n===nm){
-    try{map.easeTo({center:AREA[j].ll,zoom:14.6,duration:900})}catch(e2){}
+  /* 丸は地区ではなくスポットの集まり。同じ地区名の丸がいくつも立つので、
+     名前で AREA を引くと押していない丸の真ん中に飛ぶ。
+     押された丸そのものの中心へ寄る。2026-12-20 */
+  for(var j=0;j<areaMk.length;j++){ if(areaMk[j].el===b){
+    try{map.easeTo({center:areaMk[j].a.ll,zoom:14.6,duration:900})}catch(e2){}
     break;
   }}
   return;
@@ -4926,8 +5038,8 @@ function renderAll(){
  var th=DB.get('theme','dark');
  document.body.setAttribute('data-theme',th);
  $('tc').setAttribute('content',th==='light'?'#FFFFFF':'#08090C');
- /* テーマを決めた直後に出す。地図の読み込みはこの裏で進む */
- try{ playIdent(); }catch(e){}
+ /* テーマを決めた直後に幕を出す。ただし動かすのは boot の最後 */
+ var startIdent=null; try{ startIdent=armIdent(); }catch(e){}
  swSet($('swPhoto'),PHOTO_PINS); swSet($('swPop'),POP_UNLOCK); swSet($('swSea'),SEA_BADGE);
  buildThemeGrid();
  if(!MODE){ onbSel='coord'; applyI18N(); $('onb').classList.add('on'); }
@@ -4946,6 +5058,8 @@ function renderAll(){
    for(var i=0;i<list.length;i++) if(list[i].n===want){ setTimeout(function(){openSheet(i)},900); break; }
   }
  }catch(e){}
+ /* 地図も含めて重い仕事が終わってから動かす。かくつきはこれで消える */
+ if(startIdent) try{ startIdent(); }catch(e){}
 })();
 
 /* =========================================================================
