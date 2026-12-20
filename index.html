@@ -17,6 +17,13 @@
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
 :root{
+ /* カードの台の下端。タブバーは 64px + セーフエリアで伸びるので、
+    台も同じだけ上げないと iPhone ではカードの下がタブバーの裏に入る。
+    地図のロゴはこの値から積むので、セーフエリアがいくつでもカードとの
+    あきは 4px のまま。2026-12-20 iPhone でロゴが浮いていた原因。 */
+ --railBot:calc(84px + env(safe-area-inset-bottom,0px));
+ --railH:100px;        /* カード96px + 台の下padding 4px */
+
   --bg:#08090C; --panel:#0F1219; --panel2:#161A22; --line:rgba(255,255,255,.085);
   --tx:#F4F5F7; --tx2:#9298A8; --tx3:#7E838F;
   --sheet:#11141C; --glass:rgba(20,23,31,.78); --chrome:rgba(9,11,16,.88);
@@ -230,7 +237,7 @@ body[data-theme="light"] .themebtn .i-moon{display:none}
 .zoomhint.on{opacity:1}
 
 /* ---------- RAIL ---------- */
-.rail{position:absolute;left:0;right:0;bottom:84px;z-index:6;display:flex;gap:10px;overflow-x:auto;
+.rail{position:absolute;left:0;right:0;bottom:var(--railBot);z-index:6;display:flex;gap:10px;overflow-x:auto;
   padding:0 14px 4px;scroll-snap-type:x mandatory;scrollbar-width:none;transition:opacity .25s,transform .25s}
 .rail::-webkit-scrollbar{display:none}
 .rail.hide{opacity:0;transform:translateY(16px);pointer-events:none}
@@ -860,7 +867,7 @@ body.nomap .themebtn{display:none}
    iroLogo(32) のように小さく生成してはいけない。それだと 40px 未満に
    なって道の中央線が消え、また別のマークになる。 */
 .maplogo{display:none;position:absolute;z-index:5;left:10px;
-  bottom:calc(188px + env(safe-area-inset-bottom,0px));
+  bottom:calc(var(--railBot) + var(--railH) + 4px);
   transform:scale(.55);transform-origin:left bottom;
   color:var(--tx);line-height:0;opacity:.62;pointer-events:none;
   filter:drop-shadow(0 1px 4px rgba(0,0,0,.55));transition:opacity .2s}
