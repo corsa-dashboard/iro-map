@@ -5294,10 +5294,18 @@ function loadPinPhotos(){
   o.phSet=1;
  });
 }
+/* 段の境目はここ1か所だけ。setLOD と areasNeeded が別々に数字を持っていると
+   必ず片方だけずれる */
+function lodOf(z){ return z<12.2 ? 0 : (z<13.9 ? 1 : (z<15.9 ? 2 : 3)); }
+/* 丸が見えるのは m<2 のときだけ。そこより寄るとピンが主役で、丸は1つも
+   画面に出ない。なのに z15 で 1107 個の丸を作って地図に貼っていた（全部
+   display:none）。見えない丸のぶんだけ、寄せたときのズームとパンが丸ごと
+   無駄に重かった。2026-12-24 実測 */
+function areasNeeded(){ return !map || lodOf(map.getZoom())<2; }
 function setLOD(force){
  if(!map) return;
  var z=map.getZoom();
- var m = z<12.2 ? 0 : (z<13.9 ? 1 : (z<15.9 ? 2 : 3));
+ var m = lodOf(z);
  var changed=(m!==lod);
  if(!changed&&!force) return;
  lod=m;
@@ -5307,6 +5315,7 @@ function setLOD(force){
  pinMk.forEach(function(o){
   var s=sp(o.i);
   var vis = routeOn ? (routeIdx.indexOf(o.i)>=0) : (showPins && passes(s));
+  o.want=vis;
   o.el.style.display = vis?'':'none';
   if(!vis) return;
   o.el.classList.toggle('photo',photo);
@@ -5326,20 +5335,23 @@ function setLOD(force){
    o.el.classList.remove('match'); o.el.classList.remove('dim');
   }
  });
+ cullPins();
  loadPinPhotos();
 
+ var aList=allSpots();
  areaMk.forEach(function(o){
-  if(routeOn){o.el.style.display='none';return;}
+  if(routeOn){o.el.style.display='none';o.want=false;return;}
   o.el.style.display = (m<2)?'':'none';
   o.el.classList.toggle('far',m===0);
-  var list=allSpots();
-  var keep=o.a.idx.filter(function(i){return passes(list[i])});
+  var keep=o.a.idx.filter(function(i){return passes(aList[i])});
   var n=keep.length;
   paintArea(o.el,o.a,keep);
   var tier=areaTier(o.a,n);
   ['dense','watch','pop','rise','gem'].forEach(function(k){o.el.classList.toggle('t-'+k,tier===k)});
   if(n===0) o.el.style.display='none';
+  o.want=(m<2 && n>0);
  });
+ cullAreas();
 
  if(meEl) meEl.style.display = (m<2&&!routeOn) ? 'none' : '';
  if(changed&&!routeOn){
@@ -5349,14 +5361,55 @@ function setLOD(force){
  }
 }
 
+/* 地図に貼ったピンは、見えていなくても MapLibre が毎フレーム画面位置を
+   書き換える。1582 個あると 30 パンで 266ms、0 個なら 50.4ms＝5.3 倍
+   （2026-12-24 実測）。日本列島を引いて丸1個に見えている時でも、裏で
+   1582 個ぶん計算していたということ。だから「いま見せるピン」だけを貼る。
+   要素は作り直さず貼り替えるだけなので、貼り替えそのものは安い。 */
+function pinPad(){
+ var b=map.getBounds(), w=b.getEast()-b.getWest(), h=b.getNorth()-b.getSouth();
+ /* 画面の外にも1画面ぶん貼っておく。パンし始めた瞬間に端からピンが
+    湧いて見えるのを防ぐため。止まったところで moveend がもう一度ならす */
+ return [b.getWest()-w, b.getSouth()-h, b.getEast()+w, b.getNorth()+h];
+}
+/* 丸もピンと同じ。引いた絵では全国に 500〜1100 個の丸が散るが、画面に
+   入っているのはその一部だけ。画面外の丸も貼ってあると、地図を動かすたびに
+   その全部の位置を計算し直すことになる。2026-12-24 */
+function cullAreas(){
+ if(!map) return;
+ var bb;
+ try{ bb=pinPad(); }catch(e){ return; }
+ for(var i=0;i<areaMk.length;i++){
+  var o=areaMk[i], on=false;
+  if(o.want){
+   var ll=o.a.ll;
+   on = ll[0]>=bb[0]&&ll[0]<=bb[2]&&ll[1]>=bb[1]&&ll[1]<=bb[3];
+  }
+  if(on!==!!o.on){ o.on=on; try{ on?o.mk.addTo(map):o.mk.remove(); }catch(e2){} }
+ }
+}
+function cullPins(){
+ if(!map) return;
+ var bb;
+ try{ bb=pinPad(); }catch(e){ return; }
+ for(var i=0;i<pinMk.length;i++){
+  var o=pinMk[i], on=false;
+  if(o.want){
+   var s2=sp(o.i), ll=s2&&s2.ll;
+   if(ll) on = ll[0]>=bb[0]&&ll[0]<=bb[2]&&ll[1]>=bb[1]&&ll[1]<=bb[3];
+  }
+  if(on!==!!o.on){ o.on=on; try{ on?o.mk.addTo(map):o.mk.remove(); }catch(e2){} }
+ }
+}
 function rebuildPins(){
  pinMk.forEach(function(o){ try{o.mk.remove()}catch(e){} });
  pinMk=[];
  var list=allSpots();
  list.forEach(function(s,i){
   var el=pinEl(i);
-  var mk=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(s.ll).addTo(map);
-  pinMk.push({i:i,el:el,mk:mk});
+  /* ここでは addTo しない。貼るかどうかは setLOD → cullPins が決める */
+  var mk=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(s.ll);
+  pinMk.push({i:i,el:el,mk:mk,want:false,on:false});
  });
  setLOD(true);
 }
@@ -5489,27 +5542,49 @@ function clusterAreas(z){
  return g;
 }
 
-var clusterSig="";
-function rebuildAreas(){
+var clusterSig="", lastClusterZ=null;
+function rebuildAreas(g){
  areaMk.forEach(function(o){ try{o.mk.remove()}catch(e){} });
  areaMk=[];
- buildAreas();
  var z=map?map.getZoom():12;
- var g=clusterAreas(z);
+ /* 寄っているときは丸が1つも見えない。作らないし、まとめ直しもしない。
+    clusterSig を空にしておくので、引き戻したときに必ず作り直される */
+ if(!areasNeeded()){ clusterSig=""; lastClusterZ=z; return; }
+ buildAreas();
+ /* 呼ぶ側がもう計算しているときは使い回す。clusterAreas は buildAreas に
+    依存していない（種は allSpots から直接作る）ので使い回して安全。
+    引いた絵では1回 100ms 近いので、同じものを2度計算すると待ちが倍になる */
+ if(!g) g=clusterAreas(z);
  clusterSig=clusterSigOf(g,z);
+ lastClusterZ=z;
  g.forEach(function(a){
   var el=areaEl(a);
-  var mk=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(a.ll).addTo(map);
-  areaMk.push({a:a,el:el,mk:mk});
+  /* ここでは addTo しない。貼るかどうかは setLOD → cullAreas が決める。
+     呼び出し元はすべて直後に setLOD(true) を呼んでいる */
+  var mk=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(a.ll);
+  areaMk.push({a:a,el:el,mk:mk,want:false,on:false});
  });
 }
 /* Re-group only when the zoom actually changes the answer. */
-function reclusterIfNeeded(){
+/* これはズーム中、毎フレーム走る。1524 件ぶんのクラスタリングを丸ごと
+   やり直すので、1フレーム 54ms、ピンチ1回（30フレーム）で 1616ms も JS が
+   詰まっていた（2026-12-24 実測）。指が動いているあいだは 0.2 ズームぶん
+   動くまで計算せず、指を離したところで exact で必ず正確にやり直す。
+   止まった絵は前と1個も変わらない。まとめ方の段（1/3/6/12、24）は不変。 */
+function reclusterIfNeeded(exact){
  if(!map) return false;
  var z=map.getZoom();
+ /* 寄っていて丸が見えないあいだは、まとめ直し自体をやらない。
+    残っている丸があれば片付けるだけ */
+ if(!areasNeeded()){
+  if(areaMk.length){ rebuildAreas(); return true; }
+  lastClusterZ=z; return false;
+ }
+ if(!exact && lastClusterZ!==null && Math.abs(z-lastClusterZ)<0.2) return false;
  var g=clusterAreas(z);
+ lastClusterZ=z;
  if(clusterSigOf(g,z)===clusterSig) return false;
- rebuildAreas();
+ rebuildAreas(g);
  return true;
 }
 
@@ -5549,7 +5624,10 @@ window.addEventListener('resize',function(){ syncMapPad(); });
   /* Re-group on the way in and out; reclusterIfNeeded is a no-op unless the
      zoom genuinely changes which areas belong together, so a pan costs nothing. */
   map.on('zoom',function(){ if(reclusterIfNeeded()) setLOD(true); else setLOD(false); });
-  map.on('moveend',function(){loadPinPhotos()});
+  /* 指を離したところで正確にやり直す。ズーム中は 0.2 ぶん間引いているので、
+     ここが無いと止まった絵が最大 0.2 ズーム前のままになる */
+  map.on('zoomend',function(){ if(reclusterIfNeeded(true)) setLOD(true); });
+  map.on('moveend',function(){cullAreas();cullPins();loadPinPhotos()});
   setTimeout(function(){setLOD(true)},500);
  }catch(e){
   document.getElementById('fallback').classList.add('on');
